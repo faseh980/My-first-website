@@ -1000,3 +1000,10 @@ body:not(.header-hidden) .subnav { top: calc(var(--header-h) + env(safe-area-ins
 .ind-chips .chip-link:hover > svg { transform: translateX(4px); opacity: 1; stroke: var(--accent-strong); }
 @media (max-width: 900px) { .ind-chips { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 @media (max-width: 560px) { .ind-chips { grid-template-columns: 1fr; } }
+
+/* ---------- Careers: no open roles ---------- */
+.no-roles { display: flex; align-items: center; gap: 24px; padding: 32px; background: #fff; border: 1px solid var(--line); border-radius: 18px; }
+.no-roles > div { flex: 1; min-width: 0; }
+.no-roles h3 { margin-bottom: 6px; }
+.no-roles p { color: var(--muted); margin: 0; }
+@media (max-width: 720px) { .no-roles { flex-direction: column; align-items: flex-start; } }
