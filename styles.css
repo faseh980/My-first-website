@@ -1016,3 +1016,8 @@ body:not(.header-hidden) .subnav { top: calc(var(--header-h) + env(safe-area-ins
 .check-list li > span .ch-svc { display: flex; width: fit-content; align-items: center; gap: 6px; margin-top: 4px; font-size: .85rem; font-weight: 600; color: var(--accent-strong); }
 .ch-arr { display: inline-block; font-weight: 700; transition: transform .25s var(--ease); }
 .ch-svc:hover .ch-arr { transform: translateX(3px); }
+
+/* ---------- Industries: relevant services as an even list ---------- */
+.ind-chips.svc-stack { grid-template-columns: 1fr; gap: 10px; max-width: 460px; }
+.ind-chips.svc-stack .chip-link { min-height: 58px; padding: 9px 16px; }
+@media (max-width: 900px) { .ind-chips.svc-stack { grid-template-columns: 1fr; max-width: none; } }
