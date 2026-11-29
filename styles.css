@@ -1011,3 +1011,10 @@ body:not(.header-hidden) .subnav { top: calc(var(--header-h) + env(safe-area-ins
 /* ---------- LinkedIn icon ---------- */
 .social a svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; }
 .info-card a { color: var(--accent-strong); font-weight: 600; text-decoration: underline; text-underline-offset: 3px; }
+
+/* ---------- Industries: challenge -> service link ---------- */
+.ch-svc { display: inline-flex; align-items: center; gap: 6px; margin-top: 4px; font-size: .85rem; font-weight: 600; color: var(--accent-strong); }
+.ch-svc svg { width: 14px; height: 14px; transition: transform .25s var(--ease); }
+.ch-svc:hover svg { transform: translateX(3px); }
+.check-list li > span > .ch-svc { display: flex; width: fit-content; }
+.check-list .ch-svc svg { background: none; padding: 0; margin: 0; width: 14px; height: 14px; border-radius: 0; fill: none; stroke: currentColor; stroke-width: 2.2; flex: none; }
