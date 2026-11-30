@@ -456,98 +456,168 @@ const SITE = {
   onScroll();
 })();
 
-/* ---------- FI Consultancy chat assistant (rule-based, no data leaves the page) ---------- */
+/* ---------- FI Consultancy chat assistant (rule-based, runs in the browser only) ---------- */
 (() => {
   if (document.getElementById("fi-chat")) return;
   const base = /\/(services|insights)\//.test(location.pathname) ? "../" : "";
   const L = (href, text) => `<a href="${base}${href}">${text}</a>`;
-  const CONTACT = L("contact.html", "Book a free consultation →");
-  const S = {
-    audit: { n: "Audit & Assurance", u: "services/audit-assurance.html",
-      a: "We carry out <b>statutory audits under ISA</b> and issue an independent <b>audit opinion</b> on your financial statements. We also help with IFRS, US GAAP or local GAAP reporting, internal controls and audit readiness." },
-    tax: { n: "Tax Planning & Advisory", u: "services/tax.html",
-      a: "We help you <b>stay compliant and legally reduce your tax</b>: corporate tax, sales tax and VAT, withholding tax, cross-border tax and support with tax notices." },
-    cfo: { n: "FP&A & Fractional CFO", u: "services/cfo-advisory.html",
-      a: "Get senior finance leadership without a full-time hire: <b>budgets, cash flow forecasts, KPI dashboards and board reporting</b>." },
-    deals: { n: "Business Advisory", u: "services/deals-advisory.html",
-      a: "We support growth decisions with <b>business valuations, business plans, financial models, due diligence and transaction advisory</b>." },
-    books: { n: "Bookkeeping & Accounting", u: "services/bookkeeping.html",
-      a: "Accurate, up-to-date books every month: <b>bookkeeping, bank reconciliations, payroll and a smooth month-end close</b>, on QuickBooks Online, Xero, Zoho Books and more." },
-    erp: { n: "ERP & Accounting Systems", u: "services/erp-implementation.html",
-      a: "We help you <b>choose, set up and move to the right system</b>: SAP / Oracle, Oracle NetSuite, Microsoft Dynamics 365, or cloud accounting such as Zoho Books, Xero and QuickBooks Online." }
+  const BOOK = L("contact.html", "Book a free consultation →");
+  const pick = a => a[Math.floor(Math.random() * a.length)];
+
+  /* ---- knowledge ---- */
+  const SVC = {
+    audit: { n: "Audit & Assurance", u: "services/audit-assurance.html", chip: "Audit",
+      a: "We carry out <b>statutory audits under International Standards on Auditing (ISA)</b> and issue an independent <b>audit opinion</b> on your financial statements. We also support IFRS, US GAAP and local GAAP reporting, internal controls and audit readiness." },
+    tax: { n: "Tax Planning & Advisory", u: "services/tax.html", chip: "Tax",
+      a: "We help businesses <b>stay compliant and plan ahead to reduce tax legally</b>, covering corporate tax, sales tax and VAT, withholding tax, cross-border matters and responding to tax notices." },
+    books: { n: "Bookkeeping & Accounting", u: "services/bookkeeping.html", chip: "Bookkeeping",
+      a: "We keep your <b>books accurate and up to date every month</b>, covering bookkeeping, bank reconciliations, payroll and a smooth month-end close, on the accounting software you already use." },
+    cfo: { n: "FP&A & Fractional CFO", u: "services/cfo-advisory.html", chip: "CFO support",
+      a: "Our <b>fractional CFO and FP&amp;A</b> support gives you senior finance expertise without a full-time hire: budgets, cash flow forecasts, KPI dashboards and board reporting." },
+    deals: { n: "Business Advisory", u: "services/deals-advisory.html", chip: "Business advisory",
+      a: "We support key business decisions with <b>valuations, business plans, financial models, due diligence and transaction advisory</b>." },
+    erp: { n: "ERP & Accounting Systems", u: "services/erp-implementation.html", chip: "ERP systems",
+      a: "We help you <b>choose, set up and move to the right finance system</b>, from cloud accounting such as Zoho Books, Xero and QuickBooks Online to ERP platforms like SAP / Oracle, Oracle NetSuite and Microsoft Dynamics 365." }
   };
-  const svcReply = k => `${S[k].a}<br>${L(S[k].u, "Learn more about " + S[k].n.replace("&", "&amp;") + " →")}`;
-  const MAIN = ["Our services", "Pricing", "Startups", "Book a consultation"];
-  const SVC_CHIPS = ["Audit", "Tax", "Bookkeeping", "CFO support", "Business advisory", "ERP systems"];
-  const INTENTS = [
-    { k: /price|pricing|cost|fee|charge|how much|rate|quote|budget.?friendly|afford/, r: () => [`Our fees are <b>flexible and client-friendly</b>, set to fit your budget. They depend on the size of your business and the services you need. Book a free consultation and we'll send a clear proposal.<br>${CONTACT}`, ["Our services", "Startups"]] },
-    { k: /\b(hi|hello|hey|salam|assalam|good (morning|afternoon|evening))\b/, r: () => ["Hello! 👋 How can I help you today?", MAIN] },
-    { k: /\b(thank|thanks|great|perfect|ok(ay)?)\b/, r: () => ["You're welcome! Anything else I can help with?", MAIN] },
-    { k: /(all|our|your|which|what).*(service|offer|do you do)|^services?$|our services/, r: () => ["We offer six services. Which one would you like to know about?", SVC_CHIPS] },
-    { k: /audit|assurance|isa\b|opinion|statutory|ifrs|gaap|financial statement/, r: () => [svcReply("audit"), ["Pricing", "Book a consultation", "Our services"]] },
-    { k: /tax|vat|withholding|fbr|notice|return/, r: () => [svcReply("tax"), ["Pricing", "Book a consultation", "Our services"]] },
-    { k: /bookkeep|book keeping|accounting|reconcil|payroll|month.?end|catch.?up|behind/, r: () => [svcReply("books"), ["Which software?", "Pricing", "Book a consultation"]] },
-    { k: /cfo|fp&?a|forecast|budget|cash ?flow|kpi|dashboard|board report|runway/, r: () => [svcReply("cfo"), ["Pricing", "Book a consultation", "Our services"]] },
-    { k: /valuat|business plan|due diligence|transaction|m&a|merger|acqui|fundrais|investor|business advisory|feasib/, r: () => [svcReply("deals"), ["Startups", "Book a consultation", "Our services"]] },
-    { k: /erp|sap|oracle|netsuite|dynamics|system|implement|spreadsheet|migrat/, r: () => [svcReply("erp"), ["Which software?", "Book a consultation", "Our services"]] },
-    { k: /software|quickbooks|xero|zoho|which software/, r: () => ["We work with most leading software, including <b>QuickBooks Online, Xero, Zoho Books, Microsoft Dynamics 365, SAP, Oracle and Oracle NetSuite</b>. Not sure what fits? We'll recommend the right one for your size and budget.", ["Bookkeeping", "ERP systems", "Book a consultation"]] },
-    { k: /startup|start.?up|new business|founder|small business|sme|growing/, r: () => [`We help startups and growing businesses at every stage: company setup, bookkeeping and tax from day one, cash runway, and investor-ready numbers for fundraising.<br>${L("startups.html", "See how we help startups →")}`, ["Pricing", "Book a consultation"]] },
-    { k: /industr|sector|manufactur|retail|e-?commerce|import|export|real estate|construction|health|pharma|ngo|non.?profit|hospitality|restaurant|hotel|tech|saas|professional/, r: () => [`We work across nine industries, including startups, manufacturing, technology & SaaS, retail & e-commerce, real estate, healthcare, non-profits, hospitality and professional services.<br>${L("industries.html", "Explore industries →")}`, ["Our services", "Book a consultation"]] },
-    { k: /where|location|country|countries|international|abroad|global|worldwide|remote|online|overseas/, r: () => ["We serve clients <b>across the globe</b>, in person or remotely through secure video meetings and document sharing.", ["Our services", "Book a consultation"]] },
-    { k: /contact|consult|book|call|meet|appointment|talk|speak|email|phone|reach|get started|start/, r: () => [`Happy to help! Share a few details on our contact page and an adviser will get back to you as soon as possible.<br>${CONTACT}`, ["Our services", "Pricing"]] },
-    { k: /job|career|vacanc|hiring|intern|cv|resume|work (for|with) you/, r: () => [`We don't have open positions right now, but you're welcome to send us your CV for future opportunities.<br>${L("careers.html", "Visit our careers page →")}`, MAIN] },
-    { k: /linkedin|social/, r: () => ['Follow us on <a href="https://www.linkedin.com/company/110663475/" target="_blank" rel="noopener">LinkedIn →</a>', MAIN] },
+  const IND = [
+    [/ (manufactur\w*|factory|factories|production) /, "manufacturing", "manufacturers and producers"], [/ (retail\w*|e commerce|ecommerce|online store|shop|shops|imports?|exports?|importers?|exporters?|trading) /, "retail", "retail, e-commerce and import-export businesses"],
+    [/ (real estate|property|properties|construction|contractors?|developers?) /, "real-estate", "real estate and construction companies"], [/ (healthcare|health|clinics?|hospitals?|pharma\w*|medical) /, "healthcare", "healthcare and pharma businesses"],
+    [/ (ngos?|non profits?|nonprofits?|charity|charities|foundations?) /, "non-profit", "non-profits and NGOs"], [/ (hospitality|restaurants?|hotels?|cafes?|food) /, "hospitality", "hotels, restaurants and food businesses"],
+    [/ (saas|software company|tech company|technology|it company) /, "technology", "technology and SaaS companies"], [/ (law firm|consulting firm|agency|agencies|professional services) /, "professional-services", "professional services firms"]
   ];
-  const CHIP_MAP = { "Audit": "audit", "Tax": "tax", "Bookkeeping": "bookkeeping", "CFO support": "cfo", "Business advisory": "business advisory", "ERP systems": "erp" };
-  function answer(q) {
-    const t = (CHIP_MAP[q] || q).toLowerCase().trim();
-    for (const i of INTENTS) if (i.k.test(t)) return i.r();
-    return [`Good question! An adviser can answer that for you personally.<br>${CONTACT}`, ["Our services", "Pricing", "Startups"]];
+  const CH = { "Our services": "our services", "Talk to an adviser": "talk to an adviser", "Book a consultation": "book a consultation", "Pricing": "pricing", "Startups": "startups", "Which software?": "which software", "Industries": "industries" };
+  Object.values(SVC).forEach(s => { CH[s.chip] = s.chip.toLowerCase() === "tax" ? "tax planning" : s.chip.toLowerCase(); });
+
+  /* keyword: "word" exact, "stem*" word prefix, "two words" phrase */
+  const K = {
+    audit: { audit: 2, "audit*": 2, assurance: 2, isa: 2, statutory: 2, ifrs: 2, gaap: 2, "financial statements": 2, "internal controls": 2, "internal control": 2, auditor: 2, auditors: 2 },
+    tax: { tax: 2, taxes: 2, taxation: 2, vat: 2, gst: 2, withholding: 2, "sales tax": 2, fbr: 2, "tax return": 2, "tax planning": 2, "tax notice": 2, "tax*": 2, corporate: 1, filing: 1, filings: 1 },
+    books: { "bookkeep*": 2, "book keeping": 2, "reconcil*": 2, payroll: 2, "month end": 2, "ledger*": 2, "accounts payable": 2, "accounts receivable": 2, accounting: 1, "accountant*": 1, "invoic*": 1, "receipt*": 1, behind: 1, "up to date": 1, books: 2 },
+    cfo: { cfo: 2, "fp a": 2, fpa: 2, "forecast*": 2, "budget*": 2, "cash flow": 2, cashflow: 2, "kpi*": 2, "dashboard*": 2, "board pack": 2, "board reporting": 2, runway: 2, "financial planning": 2, "management accounts": 2, "finance manager": 1, "finance director": 2 },
+    deals: { "valuat*": 2, "business plan": 2, "business plans": 2, "due diligence": 2, "transaction*": 2, "merger*": 2, "acqui*": 2, "m a": 2, "fundrais*": 2, "raise funds": 2, "raise money": 2, "investor*": 1, "financial model": 2, "financial models": 2, "feasibilit*": 2, "business advisory": 2, "sell my business": 2, "buy a business": 2, advisory: 1, funding: 1 },
+    erp: { erp: 2, sap: 2, oracle: 2, netsuite: 2, dynamics: 2, "implement*": 1, "spreadsheet*": 2, excel: 1, "migrat*": 2, "system*": 1, "accounting software": 1 },
+    software: { software: 2, quickbooks: 2, xero: 2, zoho: 2, "which software": 2, "tool*": 1, platform: 1, platforms: 1, app: 1 },
+    pricing: { "pric*": 2, cost: 2, costs: 2, fee: 2, fees: 2, charge: 2, charges: 2, "how much": 2, "quot*": 2, rates: 2, "afford*": 2, expensive: 2, cheap: 2, "package*": 1, "payment*": 1 },
+    startups: { "startup*": 2, "start up": 2, "founder*": 2, "new business": 2, "new company": 2, "register a company": 2, "company registration": 2, "incorporat*": 2, "small business": 1, sme: 1, smes: 1 },
+    industries: { "industr*": 2, "sector*": 2, "niche": 1 },
+    location: { "location*": 2, "based in": 2, located: 2, "do you work in": 2, "operate in": 2, "where are you": 2, "where is your": 2, "international*": 2, abroad: 2, overseas: 2, "global*": 2, worldwide: 2, "remote*": 2, countries: 2, country: 1, based: 1, office: 1, online: 1 },
+    contact: { consult: 2, "consultation*": 2, book: 2, booking: 2, appointment: 2, "talk to": 2, speak: 2, "contact*": 2, "get started": 2, "advis*": 1, human: 2, "real person": 2, call: 1, "meet*": 1, email: 1, phone: 1, whatsapp: 1, "get in touch": 2 },
+    careers: { "job*": 2, "career*": 2, "vacanc*": 2, hiring: 2, intern: 2, interns: 2, "internship*": 2, cv: 2, resume: 2, "work for you": 2, "join your team": 2, "position*": 1 },
+    social: { linkedin: 2, instagram: 1, facebook: 1, social: 1 },
+    about: { "fi consultancy": 2, "what does your company do": 2, "who are you": 2, "about you": 2, "about fi": 2, "what is fi": 2, "about your company": 2, "your firm": 1, experience: 1, "qualif*": 1, team: 1 },
+    services: { "service*": 2, "what do you do": 2, "what do you offer": 2, "offer*": 1, "help with": 1 }
+  };
+  const PRIORITY = ["audit", "tax", "books", "cfo", "deals", "erp", "software", "startups", "careers", "pricing", "location", "industries", "social", "about", "contact", "services"];
+
+  function norm(q) { return " " + q.toLowerCase().replace(/&/g, " ").replace(/[^a-z0-9\s]/g, " ").replace(/\s+/g, " ").trim() + " "; }
+  function score(t, words, kw) {
+    let s = 0;
+    for (const [k, w] of Object.entries(kw)) {
+      if (k.includes(" ")) { if (t.includes(" " + k + " ")) s += w; }
+      else if (k.endsWith("*")) { const st = k.slice(0, -1); if (words.some(x => x.startsWith(st))) s += w; }
+      else if (words.includes(k)) s += w;
+    }
+    return s;
   }
 
+  /* ---- replies ---- */
+  const OPEN = ["Great question!", "Happy to help.", "Sure!", "Of course."];
+  const svcR = k => [`${pick(OPEN)} ${SVC[k].a}<br>${L(SVC[k].u, "More about " + SVC[k].n.replace("&", "&amp;") + " →")}<br><br>Would you like to discuss your needs with an adviser?`, ["Book a consultation", "Pricing", "Our services"]];
+  const GENERIC = [
+    `Thanks for your question. Every business is a little different, so the best way to get an accurate answer is a short conversation with one of our advisers. It's free and there's no pressure.<br>${BOOK}`,
+    `That's a good question, and the right answer depends on your situation. One of our advisers can look at it with you personally and get back to you as soon as possible.<br>${BOOK}`,
+    `I want to make sure you get the right answer on that, so I'd suggest a quick chat with one of our advisers. They'll be happy to help.<br>${BOOK}`
+  ];
+  const R = {
+    greet: () => [pick(["Hello! 👋 How can I help you today?", "Hi there! 👋 What can I help you with today?"]), ["Our services", "Pricing", "Talk to an adviser"]],
+    thanks: () => ["You're very welcome! Is there anything else I can help you with?", ["Our services", "Book a consultation"]],
+    bye: () => [`Thanks for stopping by! Whenever you're ready, our advisers are here to help.<br>${BOOK}`, ["Our services"]],
+    services: () => ["We offer six services to help businesses at every stage. Which one would you like to know more about?", Object.values(SVC).map(s => s.chip)],
+    pricing: (svc) => [`${svc ? `Fees for <b>${SVC[svc].n.replace("&", "&amp;")}</b>` : "Our fees"} are <b>flexible and client-friendly</b>, and we tailor them to the size of your business and the support you need. After a free consultation, we'll share a clear proposal that fits your budget.<br>${BOOK}`, ["Our services", "Talk to an adviser"]],
+    software: () => [`${pick(OPEN)} We work with most leading accounting and ERP software, including <b>QuickBooks Online, Xero, Zoho Books, Microsoft Dynamics 365, SAP, Oracle and Oracle NetSuite</b>. Not sure which suits you? We'll recommend the right fit for your size and budget.`, ["Bookkeeping", "ERP systems", "Book a consultation"]],
+    startups: () => [`${pick(OPEN)} We support startups and growing businesses from day one: setting up the right structure, bookkeeping and tax compliance, cash runway planning and investor-ready numbers for fundraising.<br>${L("startups.html", "See how we help startups →")}`, ["Pricing", "Book a consultation"]],
+    industries: () => [`We work with businesses across nine industries, including manufacturing, technology & SaaS, retail & e-commerce, real estate, healthcare, non-profits, hospitality, professional services and startups.<br>${L("industries.html", "Explore industries →")}<br><br>Which industry is your business in?`, ["Our services", "Book a consultation"]],
+    industry: (slug, label) => [`Yes, we work with <b>${label}</b> and understand the challenges they face.<br>${L(slug === "startups" ? "startups.html" : "industries.html#" + slug, "See how we help →")}<br><br>Would you like to talk to an adviser about your business?`, ["Book a consultation", "Our services"]],
+    location: () => ["We work with clients <b>across the globe</b>, in person or remotely through secure video meetings and document sharing, so wherever you're based, we can support you.", ["Our services", "Book a consultation"]],
+    contact: () => [`Absolutely! Share a few details about your business on our contact page and one of our advisers will get back to you as soon as possible. The first consultation is free.<br>${BOOK}`, ["Our services", "Pricing"]],
+    careers: () => [`Thanks for your interest in joining us! We don't have any open positions right now, but you're welcome to send us your CV for future opportunities.<br>${L("careers.html", "Visit our careers page →")}`, ["Our services"]],
+    social: () => ['You can follow us on <a href="https://www.linkedin.com/company/110663475/" target="_blank" rel="noopener">LinkedIn →</a> for our latest updates and insights.', ["Our services", "Book a consultation"]],
+    about: () => ["FI Consultancy is a professional <b>audit, tax and advisory</b> company. We help startups, SMEs and growing businesses worldwide with audits, tax, bookkeeping, CFO support, business advisory and finance systems, so they can make confident financial decisions.", ["Our services", "Book a consultation"]],
+    generic: () => [pick(GENERIC), ["Our services", "Talk to an adviser"]]
+  };
+
+  function answer(raw) {
+    const q = CH[raw] || raw;
+    const t = norm(q), words = t.trim().split(" ").filter(Boolean);
+    if (!words.length) return R.generic();
+    const greet = /^ (hi|hello|hey|hiya|salam|assalam\w*|aoa|good (morning|afternoon|evening))( there)? /.test(t);
+    if (greet && words.length <= 4) return R.greet();
+    if (/\b(thank|thanks|thx|appreciate)/.test(t) && words.length <= 7) return R.thanks();
+    if (/^ (bye|goodbye|see you)/.test(t)) return R.bye();
+    const sc = {}; for (const k of PRIORITY) sc[k] = score(t, words, K[k]);
+    const svcKeys = Object.keys(SVC).filter(k => sc[k] >= 2).sort((a, b) => sc[b] - sc[a]);
+    if (sc.pricing >= 2) return R.pricing(svcKeys[0]);
+    if (sc.careers >= 2) return R.careers();
+    if (svcKeys.length >= 2) {
+      const [a, b] = svcKeys;
+      return [`${pick(OPEN)} It sounds like a couple of our services could help:<br><br>• <b>${SVC[a].n.replace("&", "&amp;")}</b>: ${L(SVC[a].u, "learn more")}<br>• <b>${SVC[b].n.replace("&", "&amp;")}</b>: ${L(SVC[b].u, "learn more")}<br><br>An adviser can recommend the right mix for your business.<br>${BOOK}`, [SVC[a].chip, SVC[b].chip, "Book a consultation"]];
+    }
+    if (svcKeys.length === 1 && sc[svcKeys[0]] >= sc.software && sc[svcKeys[0]] >= sc.startups) return svcR(svcKeys[0]);
+    if (sc.startups < 2 && sc.location < 2) for (const [re, slug, label] of IND) if (re.test(t)) return R.industry(slug, label);
+    let best = null, bs = 0;
+    for (const k of PRIORITY) if (sc[k] > bs) { bs = sc[k]; best = k; }
+    if (bs >= 2) return SVC[best] ? svcR(best) : R[best]();
+    return R.generic();
+  }
+
+  /* ---- UI ---- */
   const ic = p => `<svg viewBox="0 0 24 24" aria-hidden="true">${p}</svg>`;
+  const BUBBLE = '<path class="fill" d="M12 3C6.9 3 3 6.5 3 10.9c0 2.4 1.2 4.6 3.1 6.1L5.4 21l4.1-2.3c.8.2 1.7.3 2.5.3 5.1 0 9-3.5 9-7.9S17.1 3 12 3z"/><circle class="dot" cx="8.2" cy="11" r="1.25"/><circle class="dot" cx="12" cy="11" r="1.25"/><circle class="dot" cx="15.8" cy="11" r="1.25"/>';
   const wrap = document.createElement("div");
   wrap.id = "fi-chat";
   wrap.innerHTML = `
-    <div class="fc-teaser" hidden><button class="fc-teaser-x" type="button" aria-label="Dismiss">×</button><p>Hi 👋 Need help with audit, tax, bookkeeping or CFO support?</p></div>
+    <div class="fc-teaser" hidden><button class="fc-teaser-x" type="button" aria-label="Dismiss">×</button><p><b>Hi there 👋</b><br>Have a question about audit, tax or bookkeeping? I'm here to help.</p></div>
     <button class="fc-launch" type="button" aria-expanded="false" aria-controls="fc-panel" aria-label="Chat with FI Consultancy">
-      <span class="fc-i-open">${ic('<path d="M4 5h16v11H8l-4 4z"/><path d="M8 9.5h8M8 12.5h5"/>')}</span><span class="fc-i-close">${ic('<path d="M6 6l12 12M18 6L6 18"/>')}</span>
+      <span class="fc-i-open">${ic(BUBBLE)}</span><span class="fc-i-close">${ic('<path d="M6 6l12 12M18 6L6 18"/>')}</span>
     </button>
     <section class="fc-panel" id="fc-panel" role="dialog" aria-label="FI Consultancy assistant" hidden>
-      <header class="fc-head"><span class="fc-av">FI</span><div><strong>FI Consultancy</strong><small><i></i>Typically replies instantly</small></div>
+      <header class="fc-head"><span class="fc-av">FI</span><div><strong>FI Consultancy</strong><small><i></i>Online · replies instantly</small></div>
         <button class="fc-x" type="button" aria-label="Close chat">${ic('<path d="M6 6l12 12M18 6L6 18"/>')}</button></header>
       <div class="fc-log" aria-live="polite"></div>
       <div class="fc-chips"></div>
-      <form class="fc-form"><input type="text" placeholder="Type your question…" aria-label="Your question" maxlength="300" autocomplete="off"><button type="submit" aria-label="Send">${ic('<path d="M4 12l16-8-6 16-2-6z"/>')}</button></form>
-      <p class="fc-note">Automated assistant · for advice, ${L("contact.html", "contact an adviser")}</p>
+      <form class="fc-form"><input type="text" placeholder="Ask us anything…" aria-label="Your question" maxlength="300" autocomplete="off"><button type="submit" aria-label="Send">${ic('<path d="M4 12l16-8-6 16-2-6z"/>')}</button></form>
+      <p class="fc-note">Automated assistant · for specific advice, ${L("contact.html", "talk to an adviser")}</p>
     </section>`;
   document.body.appendChild(wrap);
   const $c = s => wrap.querySelector(s);
   const panel = $c(".fc-panel"), log = $c(".fc-log"), chips = $c(".fc-chips"), input = $c(".fc-form input"), launch = $c(".fc-launch"), teaser = $c(".fc-teaser");
-  let started = false;
+  let started = false, busy = false;
   const add = (html, who) => {
     const m = document.createElement("div"); m.className = "fc-msg " + who;
     if (who === "me") m.textContent = html; else m.innerHTML = html;
-    log.appendChild(m); log.scrollTop = log.scrollHeight; return m;
+    log.appendChild(m);
+    if (who.startsWith("bot") && !who.includes("typing")) log.scrollTop = m.offsetTop - 12; else log.scrollTop = log.scrollHeight;
+    return m;
   };
   const setChips = list => { chips.innerHTML = ""; list.forEach(t => { const b = document.createElement("button"); b.type = "button"; b.textContent = t; b.addEventListener("click", () => ask(t)); chips.appendChild(b); }); };
   function bot([html, next]) {
+    busy = true; chips.innerHTML = "";
     const typing = add('<span class="fc-dots"><i></i><i></i><i></i></span>', "bot typing");
-    chips.innerHTML = "";
-    setTimeout(() => { typing.remove(); add(html, "bot"); setChips(next || MAIN); }, 550);
+    const delay = 500 + Math.min(html.replace(/<[^>]+>/g, "").length * 4, 900);
+    setTimeout(() => { typing.remove(); add(html, "bot"); setChips(next || ["Our services", "Talk to an adviser"]); busy = false; }, delay);
   }
-  function ask(q) { q = String(q).trim(); if (!q) return; add(q, "me"); bot(answer(q)); }
+  function ask(q) { q = String(q).trim(); if (!q || busy) return; add(q, "me"); bot(answer(q)); }
   function open(state) {
     const on = state ?? panel.hidden;
     panel.hidden = !on; wrap.classList.toggle("open", on); launch.setAttribute("aria-expanded", String(on)); teaser.hidden = true;
-    if (on && !started) { started = true; bot(["Hello! 👋 I'm the FI Consultancy assistant. I can tell you about our services, pricing and how to get started. What would you like to know?", MAIN]); }
+    if (on && !started) { started = true; bot(["Hello! 👋 Welcome to <b>FI Consultancy</b>. I can tell you about our services, how we work and how to get started. What can I help you with today?", ["Our services", "Pricing", "Startups", "Talk to an adviser"]]); }
     if (on) setTimeout(() => input.focus(), 50);
   }
   launch.addEventListener("click", () => open());
   $c(".fc-x").addEventListener("click", () => { open(false); launch.focus(); });
   teaser.querySelector("p").addEventListener("click", () => open(true));
-  $c(".fc-teaser-x").addEventListener("click", () => { teaser.hidden = true; try { sessionStorage.setItem("fc-teased", "1"); } catch (e) {} });
-  $c(".fc-form").addEventListener("submit", e => { e.preventDefault(); ask(input.value); input.value = ""; });
+  $c(".fc-teaser-x").addEventListener("click", () => { teaser.hidden = true; });
+  $c(".fc-form").addEventListener("submit", e => { e.preventDefault(); if (busy) return; ask(input.value); input.value = ""; });
   document.addEventListener("keydown", e => { if (e.key === "Escape" && !panel.hidden) { open(false); launch.focus(); } });
   let teased = false; try { teased = sessionStorage.getItem("fc-teased") === "1"; } catch (e) {}
   if (!teased) setTimeout(() => { if (panel.hidden) { teaser.hidden = false; try { sessionStorage.setItem("fc-teased", "1"); } catch (e) {} } }, 7000);

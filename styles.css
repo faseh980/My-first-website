@@ -1071,3 +1071,8 @@ body:not(.header-hidden) .subnav { top: calc(var(--header-h) + env(safe-area-ins
 @media (max-width: 480px) { .fc-panel { width: calc(100vw - 32px); height: calc(100vh - 110px); } .fc-teaser { width: 220px; } }
 @media (prefers-reduced-motion: reduce) { .fc-launch::after { animation: none; } .fc-panel, .fc-msg, .fc-teaser { animation: none; } }
 @media print { #fi-chat { display: none; } }
+.fc-launch .fill { fill: currentColor; stroke: none; }
+.fc-launch .dot { fill: var(--accent); stroke: none; }
+.fc-launch .fc-i-open svg { width: 30px; height: 30px; }
+.fc-launch { background: var(--accent); color: var(--ink); }
+.fc-teaser b { font-family: var(--display); }
