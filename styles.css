@@ -140,8 +140,8 @@ body.header-hidden .site-header:not(.menu-open) { transform: translateY(-100%); 
 .header-inner { display: flex; align-items: center; gap: 28px; height: var(--header-h); }
 .logo { display: flex; align-items: center; gap: 10px; font-family: var(--display); font-weight: 700; font-size: 1.15rem; letter-spacing: -.01em; white-space: nowrap; }
 .logo-mark { width: 34px; height: 34px; flex: none; }
-.logo-mark .lm-bg { fill: #28407c; }
-.logo-mark .lm-fg rect { fill: #fff; }
+.logo-mark .lm-bg { fill: var(--accent); }
+.logo-mark .lm-fg rect { fill: var(--ink); }
 
 .main-nav { margin-left: auto; }
 .main-nav > ul { display: flex; align-items: center; gap: 2px; list-style: none; }
