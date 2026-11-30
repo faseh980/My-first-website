@@ -581,7 +581,7 @@ const SITE = {
       <span class="fc-i-open">${ic(BUBBLE)}</span><span class="fc-i-close">${ic('<path d="M6 6l12 12M18 6L6 18"/>')}</span>
     </button>
     <section class="fc-panel" id="fc-panel" role="dialog" aria-label="FI Consultancy assistant" hidden>
-      <header class="fc-head"><span class="fc-av"><svg viewBox="0 0 200 200" aria-hidden="true"><rect width="200" height="200" rx="40" fill="#28407c"/><g fill="#fff" transform="matrix(.58 -.58 .58 .58 28.1 101.2)"><rect x="109" width="17" height="17"/><rect width="86" height="17"/><rect y="40" width="86" height="17"/><rect y="40" width="17" height="82"/><rect x="109" y="40" width="17" height="82"/></g></svg></span><div><strong>FI Consultancy</strong><small><i></i>Online · replies instantly</small></div>
+      <header class="fc-head"><span class="fc-av"><svg viewBox="0 0 200 200" aria-hidden="true"><rect width="200" height="200" rx="40" fill="#14c18f"/><g fill="#0b1b33" transform="matrix(.58 -.58 .58 .58 28.1 101.2)"><rect x="109" width="17" height="17"/><rect width="86" height="17"/><rect y="40" width="86" height="17"/><rect y="40" width="17" height="82"/><rect x="109" y="40" width="17" height="82"/></g></svg></span><div><strong>FI Consultancy</strong><small><i></i>Online · replies instantly</small></div>
         <button class="fc-x" type="button" aria-label="Close chat">${ic('<path d="M6 6l12 12M18 6L6 18"/>')}</button></header>
       <div class="fc-log" aria-live="polite"></div>
       <div class="fc-chips"></div>
