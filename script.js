@@ -455,3 +455,100 @@ const SITE = {
 
   onScroll();
 })();
+
+/* ---------- FI Consultancy chat assistant (rule-based, no data leaves the page) ---------- */
+(() => {
+  if (document.getElementById("fi-chat")) return;
+  const base = /\/(services|insights)\//.test(location.pathname) ? "../" : "";
+  const L = (href, text) => `<a href="${base}${href}">${text}</a>`;
+  const CONTACT = L("contact.html", "Book a free consultation →");
+  const S = {
+    audit: { n: "Audit & Assurance", u: "services/audit-assurance.html",
+      a: "We carry out <b>statutory audits under ISA</b> and issue an independent <b>audit opinion</b> on your financial statements. We also help with IFRS, US GAAP or local GAAP reporting, internal controls and audit readiness." },
+    tax: { n: "Tax Planning & Advisory", u: "services/tax.html",
+      a: "We help you <b>stay compliant and legally reduce your tax</b>: corporate tax, sales tax and VAT, withholding tax, cross-border tax and support with tax notices." },
+    cfo: { n: "FP&A & Fractional CFO", u: "services/cfo-advisory.html",
+      a: "Get senior finance leadership without a full-time hire: <b>budgets, cash flow forecasts, KPI dashboards and board reporting</b>." },
+    deals: { n: "Business Advisory", u: "services/deals-advisory.html",
+      a: "We support growth decisions with <b>business valuations, business plans, financial models, due diligence and transaction advisory</b>." },
+    books: { n: "Bookkeeping & Accounting", u: "services/bookkeeping.html",
+      a: "Accurate, up-to-date books every month: <b>bookkeeping, bank reconciliations, payroll and a smooth month-end close</b>, on QuickBooks Online, Xero, Zoho Books and more." },
+    erp: { n: "ERP & Accounting Systems", u: "services/erp-implementation.html",
+      a: "We help you <b>choose, set up and move to the right system</b>: SAP / Oracle, Oracle NetSuite, Microsoft Dynamics 365, or cloud accounting such as Zoho Books, Xero and QuickBooks Online." }
+  };
+  const svcReply = k => `${S[k].a}<br>${L(S[k].u, "Learn more about " + S[k].n.replace("&", "&amp;") + " →")}`;
+  const MAIN = ["Our services", "Pricing", "Startups", "Book a consultation"];
+  const SVC_CHIPS = ["Audit", "Tax", "Bookkeeping", "CFO support", "Business advisory", "ERP systems"];
+  const INTENTS = [
+    { k: /price|pricing|cost|fee|charge|how much|rate|quote|budget.?friendly|afford/, r: () => [`Our fees are <b>flexible and client-friendly</b>, set to fit your budget. They depend on the size of your business and the services you need. Book a free consultation and we'll send a clear proposal.<br>${CONTACT}`, ["Our services", "Startups"]] },
+    { k: /\b(hi|hello|hey|salam|assalam|good (morning|afternoon|evening))\b/, r: () => ["Hello! 👋 How can I help you today?", MAIN] },
+    { k: /\b(thank|thanks|great|perfect|ok(ay)?)\b/, r: () => ["You're welcome! Anything else I can help with?", MAIN] },
+    { k: /(all|our|your|which|what).*(service|offer|do you do)|^services?$|our services/, r: () => ["We offer six services. Which one would you like to know about?", SVC_CHIPS] },
+    { k: /audit|assurance|isa\b|opinion|statutory|ifrs|gaap|financial statement/, r: () => [svcReply("audit"), ["Pricing", "Book a consultation", "Our services"]] },
+    { k: /tax|vat|withholding|fbr|notice|return/, r: () => [svcReply("tax"), ["Pricing", "Book a consultation", "Our services"]] },
+    { k: /bookkeep|book keeping|accounting|reconcil|payroll|month.?end|catch.?up|behind/, r: () => [svcReply("books"), ["Which software?", "Pricing", "Book a consultation"]] },
+    { k: /cfo|fp&?a|forecast|budget|cash ?flow|kpi|dashboard|board report|runway/, r: () => [svcReply("cfo"), ["Pricing", "Book a consultation", "Our services"]] },
+    { k: /valuat|business plan|due diligence|transaction|m&a|merger|acqui|fundrais|investor|business advisory|feasib/, r: () => [svcReply("deals"), ["Startups", "Book a consultation", "Our services"]] },
+    { k: /erp|sap|oracle|netsuite|dynamics|system|implement|spreadsheet|migrat/, r: () => [svcReply("erp"), ["Which software?", "Book a consultation", "Our services"]] },
+    { k: /software|quickbooks|xero|zoho|which software/, r: () => ["We work with most leading software, including <b>QuickBooks Online, Xero, Zoho Books, Microsoft Dynamics 365, SAP, Oracle and Oracle NetSuite</b>. Not sure what fits? We'll recommend the right one for your size and budget.", ["Bookkeeping", "ERP systems", "Book a consultation"]] },
+    { k: /startup|start.?up|new business|founder|small business|sme|growing/, r: () => [`We help startups and growing businesses at every stage: company setup, bookkeeping and tax from day one, cash runway, and investor-ready numbers for fundraising.<br>${L("startups.html", "See how we help startups →")}`, ["Pricing", "Book a consultation"]] },
+    { k: /industr|sector|manufactur|retail|e-?commerce|import|export|real estate|construction|health|pharma|ngo|non.?profit|hospitality|restaurant|hotel|tech|saas|professional/, r: () => [`We work across nine industries, including startups, manufacturing, technology & SaaS, retail & e-commerce, real estate, healthcare, non-profits, hospitality and professional services.<br>${L("industries.html", "Explore industries →")}`, ["Our services", "Book a consultation"]] },
+    { k: /where|location|country|countries|international|abroad|global|worldwide|remote|online|overseas/, r: () => ["We serve clients <b>across the globe</b>, in person or remotely through secure video meetings and document sharing.", ["Our services", "Book a consultation"]] },
+    { k: /contact|consult|book|call|meet|appointment|talk|speak|email|phone|reach|get started|start/, r: () => [`Happy to help! Share a few details on our contact page and an adviser will get back to you as soon as possible.<br>${CONTACT}`, ["Our services", "Pricing"]] },
+    { k: /job|career|vacanc|hiring|intern|cv|resume|work (for|with) you/, r: () => [`We don't have open positions right now, but you're welcome to send us your CV for future opportunities.<br>${L("careers.html", "Visit our careers page →")}`, MAIN] },
+    { k: /linkedin|social/, r: () => ['Follow us on <a href="https://www.linkedin.com/company/110663475/" target="_blank" rel="noopener">LinkedIn →</a>', MAIN] },
+  ];
+  const CHIP_MAP = { "Audit": "audit", "Tax": "tax", "Bookkeeping": "bookkeeping", "CFO support": "cfo", "Business advisory": "business advisory", "ERP systems": "erp" };
+  function answer(q) {
+    const t = (CHIP_MAP[q] || q).toLowerCase().trim();
+    for (const i of INTENTS) if (i.k.test(t)) return i.r();
+    return [`Good question! An adviser can answer that for you personally.<br>${CONTACT}`, ["Our services", "Pricing", "Startups"]];
+  }
+
+  const ic = p => `<svg viewBox="0 0 24 24" aria-hidden="true">${p}</svg>`;
+  const wrap = document.createElement("div");
+  wrap.id = "fi-chat";
+  wrap.innerHTML = `
+    <div class="fc-teaser" hidden><button class="fc-teaser-x" type="button" aria-label="Dismiss">×</button><p>Hi 👋 Need help with audit, tax, bookkeeping or CFO support?</p></div>
+    <button class="fc-launch" type="button" aria-expanded="false" aria-controls="fc-panel" aria-label="Chat with FI Consultancy">
+      <span class="fc-i-open">${ic('<path d="M4 5h16v11H8l-4 4z"/><path d="M8 9.5h8M8 12.5h5"/>')}</span><span class="fc-i-close">${ic('<path d="M6 6l12 12M18 6L6 18"/>')}</span>
+    </button>
+    <section class="fc-panel" id="fc-panel" role="dialog" aria-label="FI Consultancy assistant" hidden>
+      <header class="fc-head"><span class="fc-av">FI</span><div><strong>FI Consultancy</strong><small><i></i>Typically replies instantly</small></div>
+        <button class="fc-x" type="button" aria-label="Close chat">${ic('<path d="M6 6l12 12M18 6L6 18"/>')}</button></header>
+      <div class="fc-log" aria-live="polite"></div>
+      <div class="fc-chips"></div>
+      <form class="fc-form"><input type="text" placeholder="Type your question…" aria-label="Your question" maxlength="300" autocomplete="off"><button type="submit" aria-label="Send">${ic('<path d="M4 12l16-8-6 16-2-6z"/>')}</button></form>
+      <p class="fc-note">Automated assistant · for advice, ${L("contact.html", "contact an adviser")}</p>
+    </section>`;
+  document.body.appendChild(wrap);
+  const $c = s => wrap.querySelector(s);
+  const panel = $c(".fc-panel"), log = $c(".fc-log"), chips = $c(".fc-chips"), input = $c(".fc-form input"), launch = $c(".fc-launch"), teaser = $c(".fc-teaser");
+  let started = false;
+  const add = (html, who) => {
+    const m = document.createElement("div"); m.className = "fc-msg " + who;
+    if (who === "me") m.textContent = html; else m.innerHTML = html;
+    log.appendChild(m); log.scrollTop = log.scrollHeight; return m;
+  };
+  const setChips = list => { chips.innerHTML = ""; list.forEach(t => { const b = document.createElement("button"); b.type = "button"; b.textContent = t; b.addEventListener("click", () => ask(t)); chips.appendChild(b); }); };
+  function bot([html, next]) {
+    const typing = add('<span class="fc-dots"><i></i><i></i><i></i></span>', "bot typing");
+    chips.innerHTML = "";
+    setTimeout(() => { typing.remove(); add(html, "bot"); setChips(next || MAIN); }, 550);
+  }
+  function ask(q) { q = String(q).trim(); if (!q) return; add(q, "me"); bot(answer(q)); }
+  function open(state) {
+    const on = state ?? panel.hidden;
+    panel.hidden = !on; wrap.classList.toggle("open", on); launch.setAttribute("aria-expanded", String(on)); teaser.hidden = true;
+    if (on && !started) { started = true; bot(["Hello! 👋 I'm the FI Consultancy assistant. I can tell you about our services, pricing and how to get started. What would you like to know?", MAIN]); }
+    if (on) setTimeout(() => input.focus(), 50);
+  }
+  launch.addEventListener("click", () => open());
+  $c(".fc-x").addEventListener("click", () => { open(false); launch.focus(); });
+  teaser.querySelector("p").addEventListener("click", () => open(true));
+  $c(".fc-teaser-x").addEventListener("click", () => { teaser.hidden = true; try { sessionStorage.setItem("fc-teased", "1"); } catch (e) {} });
+  $c(".fc-form").addEventListener("submit", e => { e.preventDefault(); ask(input.value); input.value = ""; });
+  document.addEventListener("keydown", e => { if (e.key === "Escape" && !panel.hidden) { open(false); launch.focus(); } });
+  let teased = false; try { teased = sessionStorage.getItem("fc-teased") === "1"; } catch (e) {}
+  if (!teased) setTimeout(() => { if (panel.hidden) { teaser.hidden = false; try { sessionStorage.setItem("fc-teased", "1"); } catch (e) {} } }, 7000);
+})();
