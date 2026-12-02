@@ -16,7 +16,7 @@ const SITE = {
 
   $$("[data-year]").forEach((el) => (el.textContent = new Date().getFullYear()));
 
-  /* ---------- Header: solid on scroll, hide on scroll down ---------- */
+  /* ---------- Header: always visible, solid on scroll ---------- */
   const header = $(".site-header");
   const progress = $(".read-progress");
   const toTop = $(".to-top");
@@ -26,10 +26,6 @@ const SITE = {
   function onScroll() {
     const y = scrollY;
     header.classList.toggle("is-solid", y > 24);
-    const goingDown = y > lastY + 4;
-    const goingUp = y < lastY - 4;
-    if (goingDown && y > 320 && !header.classList.contains("menu-open")) document.body.classList.add("header-hidden");
-    if (goingUp || y < 320) document.body.classList.remove("header-hidden");
     lastY = y;
     if (progress) {
       const max = document.documentElement.scrollHeight - innerHeight;
