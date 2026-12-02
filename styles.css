@@ -136,7 +136,6 @@ ul { margin: 0; padding: 0; }
   background: #fff; color: var(--fg);
   box-shadow: 0 1px 0 var(--line), 0 8px 24px -16px rgba(11, 27, 51, .25);
 }
-body.header-hidden .site-header:not(.menu-open) { transform: translateY(-100%); }
 .header-inner { display: flex; align-items: center; gap: 28px; height: var(--header-h); }
 .logo { display: flex; align-items: center; gap: 10px; font-family: var(--display); font-weight: 700; font-size: 1.15rem; letter-spacing: -.01em; white-space: nowrap; }
 .logo-mark { width: 34px; height: 34px; flex: none; }
@@ -449,7 +448,7 @@ body.drawer-open .drawer nav > :nth-child(8) { animation-delay: .28s; }
 
 /* ---------- Service page ---------- */
 .subnav { position: sticky; top: 0; z-index: 50; background: rgba(255, 255, 255, .96); backdrop-filter: blur(8px); border-bottom: 1px solid var(--line); transition: top .45s var(--ease); }
-body:not(.header-hidden) .subnav { top: calc(var(--header-h) + env(safe-area-inset-top, 0px)); }
+.subnav { top: calc(var(--header-h) + env(safe-area-inset-top, 0px)); }
 .subnav ul { display: flex; gap: 32px; list-style: none; overflow-x: auto; scrollbar-width: none; }
 .subnav ul::-webkit-scrollbar { display: none; }
 .subnav a { display: block; padding: 18px 0; font-size: .93rem; font-weight: 500; color: var(--muted); white-space: nowrap; border-bottom: 2px solid transparent; transition: color .2s, border-color .3s; }
