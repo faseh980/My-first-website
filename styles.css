@@ -1080,3 +1080,29 @@ body.drawer-open .drawer nav > :nth-child(8) { animation-delay: .28s; }
 .logo-mark { width: 38px; height: 38px; filter: drop-shadow(0 4px 10px rgba(0, 0, 0, .18)); }
 .fc-av { background: none; padding: 0; overflow: hidden; }
 .fc-av svg { width: 100%; height: 100%; display: block; }
+
+/* ---------- Legal pages ---------- */
+.legal-layout { display: grid; grid-template-columns: 260px minmax(0, 1fr); gap: clamp(32px, 6vw, 88px); align-items: start; }
+.legal-toc { position: sticky; top: calc(var(--header-h) + 24px); border-left: 2px solid var(--line); padding-left: 20px; }
+.legal-toc ol { list-style: none; margin: 12px 0 0; padding: 0; counter-reset: toc; }
+.legal-toc li { counter-increment: toc; }
+.legal-toc li a { display: block; padding: 6px 0; font-size: .92rem; color: var(--muted); transition: color .2s; }
+.legal-toc li a::before { content: counter(toc) ". "; color: var(--accent-strong); font-weight: 600; }
+.legal-toc li a:hover { color: var(--heading); }
+.legal-other { margin-top: 24px; padding-top: 18px; border-top: 1px solid var(--line); display: flex; flex-direction: column; gap: 8px; font-size: .92rem; }
+.legal-other p { font-weight: 700; color: var(--heading); margin: 0 0 2px; }
+.legal-other a { color: var(--accent-strong); font-weight: 600; }
+.prose.legal { max-width: 760px; font-size: 1.02rem; }
+.prose.legal section { scroll-margin-top: calc(var(--header-h) + 24px); }
+.prose.legal section + section { margin-top: 2.2em; }
+.prose.legal h2 { margin-top: 0; margin-bottom: .6em; }
+.prose.legal a { color: var(--accent-strong); text-decoration: underline; text-underline-offset: 3px; }
+.ltable { width: 100%; border-collapse: collapse; font-size: .95rem; }
+.ltable th, .ltable td { text-align: left; padding: 12px 14px; border-bottom: 1px solid var(--line); vertical-align: top; }
+.ltable th { background: var(--bg-alt); color: var(--heading); font-weight: 700; }
+.table-wrap { overflow-x: auto; }
+.consent a { color: var(--accent-strong); text-decoration: underline; }
+@media (max-width: 900px) { .legal-layout { grid-template-columns: minmax(0, 1fr); } .legal-toc { position: static; } }
+.prose.legal section > * + * { margin-top: 1em; }
+.prose.legal section ul { margin-top: .6em; }
+.legal-layout > * { min-width: 0; }
