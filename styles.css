@@ -1106,3 +1106,5 @@ body.drawer-open .drawer nav > :nth-child(8) { animation-delay: .28s; }
 .prose.legal section > * + * { margin-top: 1em; }
 .prose.legal section ul { margin-top: .6em; }
 .legal-layout > * { min-width: 0; }
+
+.hp { position: absolute !important; left: -9999px; width: 1px; height: 1px; opacity: 0; }
