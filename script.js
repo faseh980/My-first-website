@@ -1,10 +1,10 @@
 /* ============================================================
    SITE SETTINGS — fill these in
-   formEndpoint: URL of a form service (e.g. Formspree) that receives
-   contact-form and newsletter submissions. Leave empty until you have one.
+   formEndpoint: form-to-email service (FormSubmit) that emails every
+   contact-form and newsletter submission to the address below.
    ============================================================ */
 const SITE = {
-  formEndpoint: "",
+  formEndpoint: "https://formsubmit.co/ajax/info@ficonsultancys.com",
 };
 
 (() => {
@@ -307,11 +307,17 @@ const SITE = {
   }
 
   /* ---------- Forms ---------- */
-  async function send(data) {
+  async function send(data, extra = {}) {
     if (!SITE.formEndpoint) return "not-connected";
+    if (data.get("_honey")) return "ok"; // spam bot filled the hidden field
+    data.set("_template", "table");
+    data.set("_captcha", "false");
+    Object.entries(extra).forEach(([k, v]) => data.set(k, v));
     try {
       const res = await fetch(SITE.formEndpoint, { method: "POST", headers: { Accept: "application/json" }, body: data });
-      return res.ok ? "ok" : "error";
+      if (!res.ok) return "error";
+      const j = await res.json().catch(() => ({}));
+      return String(j.success) === "false" ? "error" : "ok";
     } catch { return "error"; }
   }
 
@@ -339,7 +345,16 @@ const SITE = {
       }
       const btn = $("button[type=submit]", contact);
       btn.disabled = true;
-      const result = await send(new FormData(contact));
+      const fd = new FormData(contact);
+      const sel = $("#f-service");
+      if (sel && sel.selectedIndex > -1) fd.set("service", sel.options[sel.selectedIndex].text);
+      fd.set("consent", fd.get("consent") ? "Yes" : "No");
+      const who = (fd.get("name") || "").toString().trim();
+      const result = await send(fd, {
+        _subject: `New consultation request${who ? " from " + who : ""} | FI Consultancy website`,
+        _replyto: (fd.get("email") || "").toString(),
+        _autoresponse: "Thank you for contacting FI Consultancy. We've received your consultation request, and one of our advisers will get back to you within one business day. Kind regards, FI Consultancy | www.ficonsultancys.com",
+      });
       btn.disabled = false;
       if (result === "ok") {
         status.className = "form-status ok";
@@ -359,7 +374,7 @@ const SITE = {
     e.preventDefault();
     const input = $("input", form), out = $(".nl-status", form);
     if (!input.value.trim() || !input.checkValidity()) { out.textContent = "Please enter a valid email address."; input.focus(); return; }
-    const r = await send(new FormData(form));
+    const r = await send(new FormData(form), { _subject: "New newsletter subscriber | FI Consultancy website" });
     out.textContent = r === "ok" ? "Thanks for subscribing." : r === "not-connected" ? "Newsletter sign-up isn't connected yet." : "Something went wrong. Please try again.";
     if (r === "ok") form.reset();
   }));
