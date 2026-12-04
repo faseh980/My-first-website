@@ -5,6 +5,14 @@
    ============================================================ */
 const SITE = {
   formEndpoint: "https://formsubmit.co/ajax/info@ficonsultancys.com",
+  // EmailJS sends both emails from info@ficonsultancys.com through GoDaddy's mail server.
+  // When all four values are filled in, the contact form uses EmailJS instead of FormSubmit.
+  emailjs: {
+    publicKey: "",
+    serviceId: "",
+    ownerTemplate: "",   // "New consultation request" (to info@ficonsultancys.com)
+    clientTemplate: "",  // "Client confirmation" (to the client)
+  },
 };
 
 (() => {
@@ -345,6 +353,33 @@ const SITE = {
     setTimeout(() => $(".thanks-box", m).focus(), 50);
   }
 
+  const esc = (v) => String(v ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+  async function sendEmailJS(fd, who) {
+    const E = SITE.emailjs;
+    const g = (k) => (fd.get(k) || "").toString().trim();
+    const rows = [["Name", g("name")], ["Email", g("email")], ["Phone", g("phone")], ["Company", g("company")], ["Country", g("country")],
+      ["Service", g("service")], ["Preferred date", g("Preferred date")], ["Preferred time", g("Preferred time")], ["Time zone", g("Time zone")],
+      ["Message", g("message")], ["Consent to contact", g("consent")]];
+    const first = (who || "").split(" ")[0] || "there";
+    const params = {
+      name: g("name"), email: g("email"), reply_to: g("email"), phone: g("phone"), company: g("company"), country: g("country"),
+      service: g("service"), preferred_date: g("Preferred date"), preferred_time: g("Preferred time"), time_zone: g("Time zone"), message: g("message"),
+      details: rows.map(([k, v]) => `${k}: ${v || "-"}`).join("\n"),
+      details_html: `<table cellpadding="8" cellspacing="0" style="border-collapse:collapse;font-family:Arial,sans-serif;font-size:14px">${rows.map(([k, v]) => `<tr><td style="border:1px solid #e1e6ed;background:#f3f6f9;font-weight:bold;white-space:nowrap">${esc(k)}</td><td style="border:1px solid #e1e6ed">${esc(v || "-").replace(/\n/g, "<br>")}</td></tr>`).join("")}</table>`,
+      message_html: `<div style="font-family:Arial,sans-serif;font-size:15px;line-height:1.6;color:#1f2b3d"><p>Dear ${esc(first)},</p><p>Thank you for contacting FI Consultancy. We have received your consultation request and our team is now reviewing it.</p><p>One of our advisers will get back to you as soon as possible to discuss your needs and share a plan for the next steps.</p><p>If you have any further details to add in the meantime, simply reply to this email.</p><p>Kind regards,<br><strong>The FI Consultancy Team</strong><br><a href="mailto:info@ficonsultancys.com">info@ficonsultancys.com</a> | <a href="https://www.ficonsultancys.com">www.ficonsultancys.com</a></p></div>`,
+    };
+    const post = (template_id) => fetch("https://api.emailjs.com/api/v1.0/email/send", {
+      method: "POST", headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ service_id: E.serviceId, template_id, user_id: E.publicKey, template_params: params }),
+    }).then(async (r) => { if (!r.ok) throw new Error(await r.text()); });
+    try {
+      await post(E.ownerTemplate);                       // you must receive the request
+      await post(E.clientTemplate).catch((e) => console.warn("Confirmation email failed:", e.message));
+      return "ok";
+    } catch (err) { console.warn("EmailJS:", err.message || err); return "error"; }
+  }
+  const useEmailJS = () => { const E = SITE.emailjs || {}; return !!(E.publicKey && E.serviceId && E.ownerTemplate && E.clientTemplate); };
+
   const contact = $("#contact-form");
   if (contact) {
     const svc = new URLSearchParams(location.search).get("service");
@@ -411,7 +446,7 @@ const SITE = {
       fd.delete("phone_number"); fd.delete("dial"); fd.delete("_check");
       if (Date.now() - started < 4000) { contact.reset(); newQ(); return; } // too fast to be a person
       const who = (fd.get("name") || "").toString().trim();
-      const result = await send(fd, {
+      const result = useEmailJS() ? await sendEmailJS(fd, who) : await send(fd, {
         _subject: `New consultation request${who ? " from " + who : ""} | FI Consultancy website`,
         _replyto: (fd.get("email") || "").toString(),
         _autoresponse: `Dear ${who || "Sir/Madam"},\n\nThank you for contacting FI Consultancy. We have received your consultation request and our team is now reviewing it.\n\nOne of our advisers will get back to you as soon as possible to discuss your needs and share a plan for the next steps.\n\nIf you have any further details to add in the meantime, simply reply to this email.\n\nKind regards,\nThe FI Consultancy Team\ninfo@ficonsultancys.com | www.ficonsultancys.com`,
