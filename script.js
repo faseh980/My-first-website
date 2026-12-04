@@ -327,6 +327,9 @@ const SITE = {
     const select = $("#f-service");
     if (svc && select && [...select.options].some((o) => o.value === svc)) select.value = svc;
     const status = $(".form-status", contact);
+    const dt = $("#f-date"), tz = $("#f-tz");
+    if (dt) { const d = new Date(); d.setDate(d.getDate() + 1); dt.min = d.toISOString().slice(0, 10); }
+    if (tz) { try { tz.value = Intl.DateTimeFormat().resolvedOptions().timeZone || ""; } catch (_) {} }
     $$("input, select, textarea", contact).forEach((f) => f.addEventListener("input", () => f.closest(".field")?.classList.remove("invalid")));
 
     contact.addEventListener("submit", async (e) => {
