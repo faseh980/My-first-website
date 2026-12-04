@@ -446,11 +446,13 @@ const SITE = {
       fd.delete("phone_number"); fd.delete("dial"); fd.delete("_check");
       if (Date.now() - started < 4000) { contact.reset(); newQ(); return; } // too fast to be a person
       const who = (fd.get("name") || "").toString().trim();
-      const result = useEmailJS() ? await sendEmailJS(fd, who) : await send(fd, {
+      const viaFormSubmit = () => send(fd, {
         _subject: `New consultation request${who ? " from " + who : ""} | FI Consultancy website`,
         _replyto: (fd.get("email") || "").toString(),
         _autoresponse: `Dear ${who || "Sir/Madam"},\n\nThank you for contacting FI Consultancy. We have received your consultation request and our team is now reviewing it.\n\nOne of our advisers will get back to you as soon as possible to discuss your needs and share a plan for the next steps.\n\nIf you have any further details to add in the meantime, simply reply to this email.\n\nKind regards,\nThe FI Consultancy Team\ninfo@ficonsultancys.com | www.ficonsultancys.com`,
       });
+      let result = useEmailJS() ? await sendEmailJS(fd, who) : "error-skip";
+      if (result !== "ok") result = await viaFormSubmit(); // backup route so no request is ever lost
       btn.disabled = false;
       if (result === "ok") {
         status.className = "form-status ok";
