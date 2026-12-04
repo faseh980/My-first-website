@@ -8,10 +8,10 @@ const SITE = {
   // EmailJS sends both emails from info@ficonsultancys.com through GoDaddy's mail server.
   // When all four values are filled in, the contact form uses EmailJS instead of FormSubmit.
   emailjs: {
-    publicKey: "",
-    serviceId: "",
-    ownerTemplate: "",   // "New consultation request" (to info@ficonsultancys.com)
-    clientTemplate: "",  // "Client confirmation" (to the client)
+    publicKey: "CvuPd6tw5UhkSSNCU",
+    serviceId: "service_nu4nzjp",
+    ownerTemplate: "template_41e5azc",   // "New consultation request" (to info@ficonsultancys.com)
+    clientTemplate: "template_umc2css",  // "Client confirmation" (to the client)
   },
 };
 
