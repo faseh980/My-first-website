@@ -317,8 +317,9 @@ const SITE = {
       const res = await fetch(SITE.formEndpoint, { method: "POST", headers: { Accept: "application/json" }, body: data });
       if (!res.ok) return "error";
       const j = await res.json().catch(() => ({}));
-      return String(j.success) === "false" ? "error" : "ok";
-    } catch { return "error"; }
+      if (String(j.success) === "false") { console.warn("Form service:", j.message || j); return "error"; }
+      return "ok";
+    } catch (err) { console.warn("Form service unreachable:", err); return "error"; }
   }
 
   const contact = $("#contact-form");
@@ -368,7 +369,9 @@ const SITE = {
         status.textContent = "This form isn't connected yet. Please contact us using the details on this page.";
       } else {
         status.className = "form-status bad";
-        status.textContent = "Your message couldn't be sent. Please try again or contact us directly.";
+        const body = [...fd.entries()].filter(([k]) => !k.startsWith("_")).map(([k, v]) => `${k}: ${v}`).join("\n");
+        const mail = `mailto:info@ficonsultancys.com?subject=${encodeURIComponent("Consultation request" + (who ? " from " + who : ""))}&body=${encodeURIComponent(body)}`;
+        status.innerHTML = `Your message couldn't be sent right now. Please email us at <a href="${mail}">info@ficonsultancys.com</a> (your details are filled in for you), or try again shortly.`;
       }
     });
   }
