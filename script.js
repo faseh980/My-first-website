@@ -322,12 +322,53 @@ const SITE = {
     } catch (err) { console.warn("Form service unreachable:", err); return "error"; }
   }
 
+  function thankYou(name, email) {
+    let m = $("#form-thanks");
+    if (!m) {
+      m = document.createElement("div");
+      m.id = "form-thanks";
+      m.className = "thanks-modal";
+      m.innerHTML = `<div class="thanks-box" role="dialog" aria-modal="true" aria-labelledby="thanks-h" tabindex="-1">
+        <span class="thanks-ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span>
+        <h2 id="thanks-h"></h2><p class="thanks-p"></p>
+        <div class="thanks-act"><button type="button" class="btn btn-ink thanks-close">Close</button><a class="btn btn-ghost" href="index.html">Back to home</a></div></div>`;
+      document.body.appendChild(m);
+      const close = () => { m.classList.remove("open"); document.body.style.overflow = ""; };
+      m.addEventListener("click", (e) => { if (e.target === m) close(); });
+      $(".thanks-close", m).addEventListener("click", close);
+      document.addEventListener("keydown", (e) => { if (e.key === "Escape" && m.classList.contains("open")) close(); });
+    }
+    const first = (name || "").split(" ")[0];
+    $("#thanks-h", m).textContent = first ? `Thank you, ${first}!` : "Thank you!";
+    $(".thanks-p", m).textContent = `Your consultation request has been submitted successfully. We've sent a confirmation to ${email || "your email"}, and one of our advisers will get back to you as soon as possible.`;
+    m.classList.add("open"); document.body.style.overflow = "hidden";
+    setTimeout(() => $(".thanks-box", m).focus(), 50);
+  }
+
   const contact = $("#contact-form");
   if (contact) {
     const svc = new URLSearchParams(location.search).get("service");
     const select = $("#f-service");
     if (svc && select && [...select.options].some((o) => o.value === svc)) select.value = svc;
     const status = $(".form-status", contact);
+    const started = Date.now();
+    const cSel = $("#f-country"), dSel = $("#f-dial");
+    let dialAuto = true;
+    if (dSel) dSel.addEventListener("change", () => (dialAuto = false));
+    if (cSel && dSel) cSel.addEventListener("change", () => {
+      const o = cSel.options[cSel.selectedIndex];
+      if (!o || !o.dataset.dial || (!dialAuto && dSel.value)) return;
+      const m = [...dSel.options].find((x) => x.dataset.country === o.value);
+      if (m) dSel.value = m.value;
+    });
+    let ans = 0;
+    const newQ = () => {
+      const a = 2 + Math.floor(Math.random() * 8), b = 1 + Math.floor(Math.random() * 9);
+      ans = a + b;
+      const q = $("#f-check-q"); if (q) q.textContent = `What is ${a} + ${b}?`;
+      const f = $("#f-check"); if (f) f.value = "";
+    };
+    newQ();
     const dt = $("#f-date"), tz = $("#f-tz");
     if (dt) { const d = new Date(); d.setDate(d.getDate() + 1); dt.min = d.toISOString().slice(0, 10); }
     if (tz) { try { tz.value = Intl.DateTimeFormat().resolvedOptions().timeZone || ""; } catch (_) {} }
@@ -341,6 +382,18 @@ const SITE = {
         f.closest(".field")?.classList.toggle("invalid", !ok);
         if (!ok && !firstBad) firstBad = f;
       });
+      const ph = $("#f-phone"), chk = $("#f-check");
+      if (ph && ph.value.trim()) {
+        const digits = ph.value.replace(/[\s()\-.]/g, "");
+        const okPh = /^\+?\d{6,15}$/.test(digits);
+        ph.closest(".field")?.classList.toggle("invalid", !okPh);
+        if (!okPh && !firstBad) firstBad = ph;
+      }
+      if (chk) {
+        const okC = parseInt(chk.value, 10) === ans;
+        chk.closest(".field")?.classList.toggle("invalid", !okC);
+        if (!okC && !firstBad) firstBad = chk;
+      }
       if (firstBad) {
         status.className = "form-status bad";
         status.textContent = "Please check the highlighted fields.";
@@ -353,17 +406,22 @@ const SITE = {
       const sel = $("#f-service");
       if (sel && sel.selectedIndex > -1) fd.set("service", sel.options[sel.selectedIndex].text);
       fd.set("consent", fd.get("consent") ? "Yes" : "No");
+      const num = (fd.get("phone_number") || "").toString().trim();
+      fd.set("phone", num ? `${fd.get("dial") || ""} ${num}`.trim() : "");
+      fd.delete("phone_number"); fd.delete("dial"); fd.delete("_check");
+      if (Date.now() - started < 4000) { contact.reset(); newQ(); return; } // too fast to be a person
       const who = (fd.get("name") || "").toString().trim();
       const result = await send(fd, {
         _subject: `New consultation request${who ? " from " + who : ""} | FI Consultancy website`,
         _replyto: (fd.get("email") || "").toString(),
-        _autoresponse: "Thank you for contacting FI Consultancy. We've received your consultation request, and one of our advisers will get back to you within one business day. Kind regards, FI Consultancy | www.ficonsultancys.com",
+        _autoresponse: `Dear ${who || "Sir/Madam"},\n\nThank you for contacting FI Consultancy. We have received your consultation request and our team is now reviewing it.\n\nOne of our advisers will get back to you as soon as possible to discuss your needs and share a plan for the next steps.\n\nIf you have any further details to add in the meantime, simply reply to this email.\n\nKind regards,\nThe FI Consultancy Team\ninfo@ficonsultancys.com | www.ficonsultancys.com`,
       });
       btn.disabled = false;
       if (result === "ok") {
         status.className = "form-status ok";
-        status.textContent = "Thank you. Your message has been sent and we'll be in touch within one business day.";
-        contact.reset();
+        status.textContent = "Thank you. Your consultation request has been submitted.";
+        thankYou(who, (fd.get("email") || "").toString());
+        contact.reset(); newQ(); dialAuto = true;
       } else if (result === "not-connected") {
         status.className = "form-status bad";
         status.textContent = "This form isn't connected yet. Please contact us using the details on this page.";
