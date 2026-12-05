@@ -348,7 +348,7 @@ const SITE = {
     }
     const first = (name || "").split(" ")[0];
     $("#thanks-h", m).textContent = first ? `Thank you, ${first}!` : "Thank you!";
-    $(".thanks-p", m).textContent = `Your consultation request has been submitted successfully. We've sent a confirmation to ${email || "your email"}, and one of our advisers will get back to you as soon as possible.`;
+    $(".thanks-p", m).textContent = "Your consultation request has been submitted successfully. One of our advisers will review your details and get back to you in due course.";
     m.classList.add("open"); document.body.style.overflow = "hidden";
     setTimeout(() => $(".thanks-box", m).focus(), 50);
   }
