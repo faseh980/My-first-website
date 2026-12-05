@@ -435,6 +435,60 @@ const SITE = {
     fld.classList.toggle("invalid", !!msg);
   };
 
+  // Searchable dropdown built on top of a normal <select> (the select still holds the value).
+  function searchable(sel, { placeholder, show, extra }) {
+    const wrap = document.createElement("div");
+    wrap.className = "ss";
+    const inp = document.createElement("input");
+    inp.type = "text"; inp.className = "ss-input"; inp.placeholder = placeholder; inp.autocomplete = "off";
+    inp.setAttribute("role", "combobox"); inp.setAttribute("aria-expanded", "false");
+    inp.setAttribute("aria-label", sel.getAttribute("aria-label") || placeholder);
+    if (sel.id) { inp.id = sel.id + "-search"; const lab = document.querySelector(`label[for="${sel.id}"]`); if (lab) lab.htmlFor = inp.id; }
+    const list = document.createElement("ul");
+    list.className = "ss-list"; list.setAttribute("role", "listbox");
+    sel.parentNode.insertBefore(wrap, sel);
+    wrap.append(inp, list, sel);
+    sel.classList.add("ss-native"); sel.tabIndex = -1;
+    sel.addEventListener("focus", () => inp.focus());
+    const opts = [...sel.options].filter((o) => o.value);
+    let shown = [], idx = -1;
+    const norm = (t) => t.toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "");
+    const sync = () => { const o = sel.options[sel.selectedIndex]; inp.value = o && o.value ? show(o) : ""; };
+    const render = (q) => {
+      q = norm(q.trim());
+      const qd = q.replace(/[^\d]/g, "");
+      const score = (o) => {
+        const name = norm(o.dataset.country || o.textContent);
+        if (!q) return 1;
+        if (name.startsWith(q)) return 3;
+        if (name.split(/[\s(-]+/).some((w) => w.startsWith(q))) return 2;
+        if (extra && qd && extra(o).replace(/\D/g, "").startsWith(qd)) return 2;
+        return name.includes(q) ? 1 : 0;
+      };
+      shown = opts.map((o) => [o, score(o)]).filter(([, sc]) => sc).sort((a, b) => b[1] - a[1]).map(([o]) => o);
+      list.innerHTML = shown.length ? shown.map((o, i) => `<li role="option" data-i="${i}"${o.selected ? ' aria-selected="true"' : ""}>${esc(o.textContent)}</li>`).join("") : '<li class="ss-none">No matches</li>';
+      idx = shown.length ? 0 : -1; mark();
+    };
+    const mark = () => { [...list.children].forEach((li, i) => li.classList.toggle("on", i === idx)); const on = list.children[idx]; if (on) on.scrollIntoView({ block: "nearest" }); };
+    const open = () => { wrap.classList.add("open"); inp.setAttribute("aria-expanded", "true"); render(""); inp.select(); };
+    const close = () => { wrap.classList.remove("open"); inp.setAttribute("aria-expanded", "false"); sync(); };
+    const pick = (o) => { if (!o) return; sel.value = o.value; [...sel.options].forEach((x) => (x.selected = x === o)); sel.dispatchEvent(new Event("change", { bubbles: true })); sel.closest(".field")?.classList.remove("invalid"); close(); };
+    inp.addEventListener("focus", open);
+    inp.addEventListener("click", () => { if (!wrap.classList.contains("open")) open(); });
+    inp.addEventListener("input", () => { wrap.classList.add("open"); render(inp.value); });
+    inp.addEventListener("keydown", (e) => {
+      if (e.key === "ArrowDown") { e.preventDefault(); if (!wrap.classList.contains("open")) open(); idx = Math.min(idx + 1, shown.length - 1); mark(); }
+      else if (e.key === "ArrowUp") { e.preventDefault(); idx = Math.max(idx - 1, 0); mark(); }
+      else if (e.key === "Enter") { if (wrap.classList.contains("open")) { e.preventDefault(); pick(shown[idx]); } }
+      else if (e.key === "Escape") { close(); }
+    });
+    list.addEventListener("mousedown", (e) => { e.preventDefault(); const li = e.target.closest("li[data-i]"); if (li) pick(shown[+li.dataset.i]); });
+    inp.addEventListener("blur", () => setTimeout(() => { if (document.activeElement !== inp) close(); }, 120));
+    sel.form?.addEventListener("reset", () => setTimeout(sync, 0));
+    sel._sync = sync;
+    sync();
+  }
+
   const contact = $("#contact-form");
   if (contact) {
     const svc = new URLSearchParams(location.search).get("service");
@@ -449,8 +503,10 @@ const SITE = {
       const o = cSel.options[cSel.selectedIndex];
       if (!o || !o.dataset.dial || (!dialAuto && dSel.value)) return;
       const m = [...dSel.options].find((x) => x.dataset.country === o.value);
-      if (m) dSel.value = m.value;
+      if (m) { dSel.value = m.value; [...dSel.options].forEach((x) => (x.selected = x === m)); dSel._sync?.(); }
     });
+    if (cSel) searchable(cSel, { placeholder: "Search your country", show: (o) => o.textContent });
+    if (dSel) searchable(dSel, { placeholder: "Code", show: (o) => `${o.value} ${o.dataset.iso}`, extra: (o) => o.value });
     let ans = 0;
     const newQ = () => {
       const a = 2 + Math.floor(Math.random() * 8), b = 1 + Math.floor(Math.random() * 9);
@@ -470,7 +526,7 @@ const SITE = {
     fMsg?.addEventListener("blur", () => fMsg.value.trim() && setErr(fMsg, checkMessage(fMsg.value)));
     fPhone?.addEventListener("blur", () => setErr(fPhone, phoneErr()));
     dSel?.addEventListener("change", () => fPhone?.value.trim() && setErr(fPhone, phoneErr()));
-    let human = 0;
+    let human = 0, sending = false;
     ["keydown", "pointerdown", "touchstart"].forEach((ev) => contact.addEventListener(ev, () => human++, { passive: true }));
 
     contact.addEventListener("submit", async (e) => {
@@ -500,7 +556,7 @@ const SITE = {
         return;
       }
       const btn = $("button[type=submit]", contact);
-      btn.disabled = true;
+      if (sending) return; // already sending: ignore extra clicks
       const fd = new FormData(contact);
       const sel = $("#f-service");
       if (sel && sel.selectedIndex > -1) fd.set("service", sel.options[sel.selectedIndex].text);
@@ -508,10 +564,9 @@ const SITE = {
       const num = (fd.get("phone_number") || "").toString().trim();
       fd.set("phone", num ? `${fd.get("dial") || ""} ${num}`.trim() : "");
       fd.delete("phone_number"); fd.delete("dial"); fd.delete("_check");
-      if (Date.now() - started < 4000 || human < 3) { btn.disabled = false; contact.reset(); newQ(); return; } // bots: too fast / no typing
+      if (Date.now() - started < 4000 || human < 3) { contact.reset(); newQ(); return; } // bots: too fast / no typing
       let last = 0; try { last = +sessionStorage.getItem("fc-sent") || 0; } catch (_) {}
       if (Date.now() - last < 60000) {
-        btn.disabled = false;
         status.className = "form-status bad";
         status.textContent = "You've just sent a request. Please wait a minute before sending another.";
         return;
@@ -522,23 +577,30 @@ const SITE = {
         _replyto: (fd.get("email") || "").toString(),
         _autoresponse: `Dear ${who || "Sir/Madam"},\n\nThank you for contacting FI Consultancy. We have received your consultation request and our team is now reviewing it.\n\nOne of our advisers will get back to you as soon as possible to discuss your needs and share a plan for the next steps.\n\nIf you have any further details to add in the meantime, simply reply to this email.\n\nKind regards,\nThe FI Consultancy Team\ninfo@ficonsultancys.com | www.ficonsultancys.com`,
       });
+      // Show the confirmation straight away and lock the form, then send in the background.
+      sending = true;
+      btn.disabled = true;
+      const btnText = btn.innerHTML;
+      btn.textContent = "Submitted";
+      try { sessionStorage.setItem("fc-sent", String(Date.now())); } catch (_) {}
+      status.className = "form-status ok";
+      status.textContent = "Thank you. Your consultation request has been submitted.";
+      thankYou(who, (fd.get("email") || "").toString());
+      contact.reset(); newQ(); dialAuto = true;
       let result = useEmailJS() ? await sendEmailJS(fd, who) : "error-skip";
       if (result !== "ok") result = await viaFormSubmit(); // backup route so no request is ever lost
+      sending = false;
       btn.disabled = false;
-      if (result === "ok") {
-        status.className = "form-status ok";
-        status.textContent = "Thank you. Your consultation request has been submitted.";
-        try { sessionStorage.setItem("fc-sent", String(Date.now())); } catch (_) {}
-        thankYou(who, (fd.get("email") || "").toString());
-        contact.reset(); newQ(); dialAuto = true;
-      } else if (result === "not-connected") {
-        status.className = "form-status bad";
-        status.textContent = "This form isn't connected yet. Please contact us using the details on this page.";
-      } else {
-        status.className = "form-status bad";
+      btn.innerHTML = btnText;
+      if (result !== "ok") {
+        try { sessionStorage.removeItem("fc-sent"); } catch (_) {}
         const body = [...fd.entries()].filter(([k]) => !k.startsWith("_")).map(([k, v]) => `${k}: ${v}`).join("\n");
         const mail = `mailto:info@ficonsultancys.com?subject=${encodeURIComponent("Consultation request" + (who ? " from " + who : ""))}&body=${encodeURIComponent(body)}`;
-        status.innerHTML = `Your message couldn't be sent right now. Please email us at <a href="${mail}">info@ficonsultancys.com</a> (your details are filled in for you), or try again shortly.`;
+        const msg = `We couldn't confirm that your request reached us. Please email us at <a href="${mail}">info@ficonsultancys.com</a> (your details are filled in for you).`;
+        status.className = "form-status bad";
+        status.innerHTML = msg;
+        const m = $("#form-thanks");
+        if (m && m.classList.contains("open")) { $("#thanks-h", m).textContent = "Almost there"; $(".thanks-p", m).innerHTML = msg; }
       }
     });
   }
