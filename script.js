@@ -380,6 +380,68 @@ const SITE = {
   }
   const useEmailJS = () => { const E = SITE.emailjs || {}; return !!(E.publicKey && E.serviceId && E.ownerTemplate && E.clientTemplate); };
 
+  // ---------- Contact form validation ----------
+  // National number lengths (digits after the country code, without a leading 0)
+  const PH_LEN = { PK:[10,10], IN:[10,10], US:[10,10], CA:[10,10], GB:[10,10], AE:[8,9], SA:[9,9], QA:[8,8], KW:[8,8], BH:[8,8], OM:[8,8],
+    DE:[7,12], FR:[9,9], IT:[6,11], ES:[9,9], NL:[9,9], BE:[8,9], CH:[9,9], AT:[7,12], SE:[7,9], NO:[8,8], DK:[8,8], FI:[6,11], IE:[7,9],
+    PT:[9,9], PL:[9,9], CZ:[9,9], GR:[10,10], TR:[10,10], RU:[10,10], KZ:[10,10], CN:[9,11], JP:[9,10], KR:[8,10], HK:[8,8], SG:[8,8],
+    MY:[8,10], ID:[8,12], PH:[8,10], TH:[8,9], VN:[9,10], BD:[10,10], LK:[9,9], NP:[8,10], AF:[9,9], IR:[10,10], IQ:[10,10], JO:[8,9],
+    LB:[7,8], EG:[9,10], MA:[9,9], DZ:[8,9], TN:[8,8], NG:[8,10], KE:[9,9], ZA:[9,9], GH:[9,9], ET:[9,9], TZ:[9,9], UG:[9,9], AU:[9,9],
+    NZ:[8,10], BR:[10,11], MX:[10,10], AR:[10,10], CL:[9,9], CO:[10,10], PE:[8,9], VE:[10,10], IL:[8,9], CY:[8,8], MT:[8,8], LU:[6,11],
+    IS:[7,7], EE:[7,8], LV:[8,8], LT:[8,8], UA:[9,9], RO:[9,9], BG:[8,9], HU:[8,9], HR:[8,9], RS:[8,9], SI:[8,8], SK:[9,9], MV:[7,7],
+    MU:[7,8], AZ:[9,9], GE:[9,9], AM:[8,8], UZ:[9,9], YE:[9,9], SY:[9,9], LY:[9,9], SD:[9,9], CM:[9,9], SN:[9,9], CI:[10,10], ZW:[9,9],
+    ZM:[9,9], RW:[9,9], TW:[8,9], MO:[8,8], KH:[8,9], MM:[7,10], BN:[7,7], PS:[9,9] };
+  const DISPOSABLE = /(^|\.)(mailinator|guerrillamail|10minutemail|tempmail|temp-mail|yopmail|throwawaymail|trashmail|getnada|sharklasers|maildrop|dispostable|fakeinbox|mailnesia|mintemail|emailondeck|moakt|tempail|mohmal|burnermail|spamgourmet|mytemp|tempinbox|discard)\./i;
+  const TYPO = { "gmial.com":"gmail.com", "gmai.com":"gmail.com", "gamil.com":"gmail.com", "gmail.co":"gmail.com", "gmail.con":"gmail.com", "gmail.cm":"gmail.com", "gmail.om":"gmail.com", "gnail.com":"gmail.com", "gmaill.com":"gmail.com",
+    "hotmial.com":"hotmail.com", "hotmai.com":"hotmail.com", "hotmail.con":"hotmail.com", "hotmail.co":"hotmail.com", "yaho.com":"yahoo.com", "yahooo.com":"yahoo.com", "yahoo.con":"yahoo.com",
+    "outlok.com":"outlook.com", "outlook.con":"outlook.com", "outllok.com":"outlook.com", "iclod.com":"icloud.com", "icloud.con":"icloud.com" };
+  const checkEmail = (v) => {
+    v = v.trim();
+    if (!v) return "Please enter your email address.";
+    if (!/^[A-Za-z0-9._%+\-]+@[A-Za-z0-9\-]+(\.[A-Za-z0-9\-]+)*\.[A-Za-z]{2,}$/.test(v) || /\.\.|^\.|\.@|@-|-\./.test(v)) return "Please enter a valid email address, e.g. name@company.com.";
+    const dom = v.split("@")[1].toLowerCase();
+    if (TYPO[dom]) return `Did you mean ${v.split("@")[0]}@${TYPO[dom]}? Please check your email address.`;
+    if (DISPOSABLE.test(dom)) return "Please use your permanent work or personal email, not a temporary one.";
+    return "";
+  };
+  const checkName = (v) => {
+    v = v.trim();
+    if (!/^[\p{L}][\p{L}\p{M} .'\-]{1,69}$/u.test(v) || (v.match(/\p{L}/gu) || []).length < 2) return "Please enter your full name (letters only).";
+    return "";
+  };
+  const checkMessage = (v) => {
+    v = v.trim();
+    if (v.length < 10) return "Please tell us a little more about what you need (at least 10 characters).";
+    if (/<[a-z\/][^>]*>/i.test(v) || (v.match(/https?:\/\/|www\./gi) || []).length > 1) return "Please remove links or code from your message.";
+    if (/(.)\1{9,}/.test(v)) return "Please enter a real message.";
+    return "";
+  };
+  const checkPhone = (num, dialOpt) => {
+    num = (num || "").trim();
+    if (!num) return "";
+    if (/[^\d\s()\-.+]/.test(num)) return "Phone number can contain digits only.";
+    if (!dialOpt || !dialOpt.value) return "Please select your country code.";
+    let d = num.replace(/\D/g, "");
+    const cc = dialOpt.value.replace(/\D/g, "");
+    if (num.startsWith("+") || num.startsWith("00")) { d = d.replace(/^00/, ""); if (d.startsWith(cc)) d = d.slice(cc.length); }
+    const iso = dialOpt.dataset.iso || "";
+    if (iso !== "IT") d = d.replace(/^0+/, "");
+    const [mn, mx] = PH_LEN[iso] || [6, 12];
+    const country = dialOpt.dataset.country || "this country";
+    const want = mn === mx ? `${mn} digits` : `${mn}–${mx} digits`;
+    if (d.length < mn) return `This number is too short for ${country} (${want} after ${dialOpt.value}).`;
+    if (d.length > mx) return `This number is too long for ${country} (${want} after ${dialOpt.value}).`;
+    if (/^(\d)\1+$/.test(d)) return "Please enter a real phone number.";
+    return "";
+  };
+  const setErr = (f, msg) => {
+    const fld = f && f.closest(".field");
+    if (!fld) return;
+    const p = $(".err", fld);
+    if (p) { if (!p.dataset.def) p.dataset.def = p.textContent; p.textContent = msg || p.dataset.def; }
+    fld.classList.toggle("invalid", !!msg);
+  };
+
   const contact = $("#contact-form");
   if (contact) {
     const svc = new URLSearchParams(location.search).get("service");
@@ -408,6 +470,15 @@ const SITE = {
     if (dt) { const d = new Date(); d.setDate(d.getDate() + 1); dt.min = d.toISOString().slice(0, 10); }
     if (tz) { try { tz.value = Intl.DateTimeFormat().resolvedOptions().timeZone || ""; } catch (_) {} }
     $$("input, select, textarea", contact).forEach((f) => f.addEventListener("input", () => f.closest(".field")?.classList.remove("invalid")));
+    const fName = $("#f-name"), fEmail = $("#f-email"), fMsg = $("#f-message"), fPhone = $("#f-phone");
+    const phoneErr = () => checkPhone(fPhone?.value, dSel ? dSel.options[dSel.selectedIndex] : null);
+    fName?.addEventListener("blur", () => fName.value.trim() && setErr(fName, checkName(fName.value)));
+    fEmail?.addEventListener("blur", () => fEmail.value.trim() && setErr(fEmail, checkEmail(fEmail.value)));
+    fMsg?.addEventListener("blur", () => fMsg.value.trim() && setErr(fMsg, checkMessage(fMsg.value)));
+    fPhone?.addEventListener("blur", () => setErr(fPhone, phoneErr()));
+    dSel?.addEventListener("change", () => fPhone?.value.trim() && setErr(fPhone, phoneErr()));
+    let human = 0;
+    ["keydown", "pointerdown", "touchstart"].forEach((ev) => contact.addEventListener(ev, () => human++, { passive: true }));
 
     contact.addEventListener("submit", async (e) => {
       e.preventDefault();
@@ -417,13 +488,13 @@ const SITE = {
         f.closest(".field")?.classList.toggle("invalid", !ok);
         if (!ok && !firstBad) firstBad = f;
       });
-      const ph = $("#f-phone"), chk = $("#f-check");
-      if (ph && ph.value.trim()) {
-        const digits = ph.value.replace(/[\s()\-.]/g, "");
-        const okPh = /^\+?\d{6,15}$/.test(digits);
-        ph.closest(".field")?.classList.toggle("invalid", !okPh);
-        if (!okPh && !firstBad) firstBad = ph;
-      }
+      const chk = $("#f-check");
+      [[fName, checkName], [fEmail, checkEmail], [fMsg, checkMessage], [fPhone, () => phoneErr()]].forEach(([f, fn]) => {
+        if (!f || (!f.value.trim() && f !== fPhone)) return;
+        const m = fn(f.value);
+        setErr(f, m);
+        if (m && !firstBad) firstBad = f;
+      });
       if (chk) {
         const okC = parseInt(chk.value, 10) === ans;
         chk.closest(".field")?.classList.toggle("invalid", !okC);
@@ -444,7 +515,14 @@ const SITE = {
       const num = (fd.get("phone_number") || "").toString().trim();
       fd.set("phone", num ? `${fd.get("dial") || ""} ${num}`.trim() : "");
       fd.delete("phone_number"); fd.delete("dial"); fd.delete("_check");
-      if (Date.now() - started < 4000) { contact.reset(); newQ(); return; } // too fast to be a person
+      if (Date.now() - started < 4000 || human < 3) { btn.disabled = false; contact.reset(); newQ(); return; } // bots: too fast / no typing
+      let last = 0; try { last = +sessionStorage.getItem("fc-sent") || 0; } catch (_) {}
+      if (Date.now() - last < 60000) {
+        btn.disabled = false;
+        status.className = "form-status bad";
+        status.textContent = "You've just sent a request. Please wait a minute before sending another.";
+        return;
+      }
       const who = (fd.get("name") || "").toString().trim();
       const viaFormSubmit = () => send(fd, {
         _subject: `New consultation request${who ? " from " + who : ""} | FI Consultancy website`,
@@ -457,6 +535,7 @@ const SITE = {
       if (result === "ok") {
         status.className = "form-status ok";
         status.textContent = "Thank you. Your consultation request has been submitted.";
+        try { sessionStorage.setItem("fc-sent", String(Date.now())); } catch (_) {}
         thankYou(who, (fd.get("email") || "").toString());
         contact.reset(); newQ(); dialAuto = true;
       } else if (result === "not-connected") {
