@@ -5,14 +5,6 @@
    ============================================================ */
 const SITE = {
   formEndpoint: "https://formsubmit.co/ajax/info@ficonsultancys.com",
-  // EmailJS sends both emails from info@ficonsultancys.com through GoDaddy's mail server.
-  // When all four values are filled in, the contact form uses EmailJS instead of FormSubmit.
-  emailjs: {
-    publicKey: "CvuPd6tw5UhkSSNCU",
-    serviceId: "service_nu4nzjp",
-    ownerTemplate: "template_41e5azc",   // "New consultation request" (to info@ficonsultancys.com)
-    clientTemplate: "template_umc2css",  // "Client confirmation" (to the client)
-  },
 };
 
 (() => {
@@ -354,31 +346,6 @@ const SITE = {
   }
 
   const esc = (v) => String(v ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
-  async function sendEmailJS(fd, who) {
-    const E = SITE.emailjs;
-    const g = (k) => (fd.get(k) || "").toString().trim();
-    const rows = [["Name", g("name")], ["Email", g("email")], ["Phone", g("phone")], ["Company", g("company")], ["Country", g("country")],
-      ["Service", g("service")], ["Preferred date", g("Preferred date")], ["Preferred time", g("Preferred time")], ["Time zone", g("Time zone")],
-      ["Message", g("message")], ["Consent to contact", g("consent")]];
-    const first = (who || "").split(" ")[0] || "there";
-    const params = {
-      name: g("name"), email: g("email"), reply_to: g("email"), phone: g("phone"), company: g("company"), country: g("country"),
-      service: g("service"), preferred_date: g("Preferred date"), preferred_time: g("Preferred time"), time_zone: g("Time zone"), message: g("message"),
-      details: rows.map(([k, v]) => `${k}: ${v || "-"}`).join("\n"),
-      details_html: `<table cellpadding="8" cellspacing="0" style="border-collapse:collapse;font-family:Arial,sans-serif;font-size:14px">${rows.map(([k, v]) => `<tr><td style="border:1px solid #e1e6ed;background:#f3f6f9;font-weight:bold;white-space:nowrap">${esc(k)}</td><td style="border:1px solid #e1e6ed">${esc(v || "-").replace(/\n/g, "<br>")}</td></tr>`).join("")}</table>`,
-      message_html: `<div style="font-family:Arial,sans-serif;font-size:15px;line-height:1.6;color:#1f2b3d"><p>Dear ${esc(first)},</p><p>Thank you for contacting FI Consultancy. We have received your consultation request and our team is now reviewing it.</p><p>One of our advisers will get back to you as soon as possible to discuss your needs and share a plan for the next steps.</p><p>If you have any further details to add in the meantime, simply reply to this email.</p><p>Kind regards,<br><strong>The FI Consultancy Team</strong><br><a href="mailto:info@ficonsultancys.com">info@ficonsultancys.com</a> | <a href="https://www.ficonsultancys.com">www.ficonsultancys.com</a></p></div>`,
-    };
-    const post = (template_id) => fetch("https://api.emailjs.com/api/v1.0/email/send", {
-      method: "POST", headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ service_id: E.serviceId, template_id, user_id: E.publicKey, template_params: params }),
-    }).then(async (r) => { if (!r.ok) throw new Error(await r.text()); });
-    try {
-      await post(E.ownerTemplate);                       // you must receive the request
-      await post(E.clientTemplate).catch((e) => console.warn("Confirmation email failed:", e.message));
-      return "ok";
-    } catch (err) { console.warn("EmailJS:", err.message || err); return "error"; }
-  }
-  const useEmailJS = () => { const E = SITE.emailjs || {}; return !!(E.publicKey && E.serviceId && E.ownerTemplate && E.clientTemplate); };
 
   // ---------- Contact form validation ----------
   // National number lengths (digits after the country code, without a leading 0)
@@ -527,7 +494,7 @@ const SITE = {
     fPhone?.addEventListener("blur", () => setErr(fPhone, phoneErr()));
     dSel?.addEventListener("change", () => fPhone?.value.trim() && setErr(fPhone, phoneErr()));
     let human = 0, sending = false;
-    ["keydown", "pointerdown", "touchstart"].forEach((ev) => contact.addEventListener(ev, () => human++, { passive: true }));
+    ["input", "change"].forEach((ev) => contact.addEventListener(ev, () => human++));
 
     contact.addEventListener("submit", async (e) => {
       e.preventDefault();
@@ -587,8 +554,7 @@ const SITE = {
       status.textContent = "Thank you. Your consultation request has been submitted.";
       thankYou(who, (fd.get("email") || "").toString());
       contact.reset(); newQ(); dialAuto = true;
-      let result = useEmailJS() ? await sendEmailJS(fd, who) : "error-skip";
-      if (result !== "ok") result = await viaFormSubmit(); // backup route so no request is ever lost
+      const result = await viaFormSubmit();
       sending = false;
       btn.disabled = false;
       btn.innerHTML = btnText;
