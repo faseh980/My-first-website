@@ -391,17 +391,10 @@ const SITE = {
     IS:[7,7], EE:[7,8], LV:[8,8], LT:[8,8], UA:[9,9], RO:[9,9], BG:[8,9], HU:[8,9], HR:[8,9], RS:[8,9], SI:[8,8], SK:[9,9], MV:[7,7],
     MU:[7,8], AZ:[9,9], GE:[9,9], AM:[8,8], UZ:[9,9], YE:[9,9], SY:[9,9], LY:[9,9], SD:[9,9], CM:[9,9], SN:[9,9], CI:[10,10], ZW:[9,9],
     ZM:[9,9], RW:[9,9], TW:[8,9], MO:[8,8], KH:[8,9], MM:[7,10], BN:[7,7], PS:[9,9] };
-  const DISPOSABLE = /(^|\.)(mailinator|guerrillamail|10minutemail|tempmail|temp-mail|yopmail|throwawaymail|trashmail|getnada|sharklasers|maildrop|dispostable|fakeinbox|mailnesia|mintemail|emailondeck|moakt|tempail|mohmal|burnermail|spamgourmet|mytemp|tempinbox|discard)\./i;
-  const TYPO = { "gmial.com":"gmail.com", "gmai.com":"gmail.com", "gamil.com":"gmail.com", "gmail.co":"gmail.com", "gmail.con":"gmail.com", "gmail.cm":"gmail.com", "gmail.om":"gmail.com", "gnail.com":"gmail.com", "gmaill.com":"gmail.com",
-    "hotmial.com":"hotmail.com", "hotmai.com":"hotmail.com", "hotmail.con":"hotmail.com", "hotmail.co":"hotmail.com", "yaho.com":"yahoo.com", "yahooo.com":"yahoo.com", "yahoo.con":"yahoo.com",
-    "outlok.com":"outlook.com", "outlook.con":"outlook.com", "outllok.com":"outlook.com", "iclod.com":"icloud.com", "icloud.con":"icloud.com" };
   const checkEmail = (v) => {
     v = v.trim();
     if (!v) return "Please enter your email address.";
     if (!/^[A-Za-z0-9._%+\-]+@[A-Za-z0-9\-]+(\.[A-Za-z0-9\-]+)*\.[A-Za-z]{2,}$/.test(v) || /\.\.|^\.|\.@|@-|-\./.test(v)) return "Please enter a valid email address, e.g. name@company.com.";
-    const dom = v.split("@")[1].toLowerCase();
-    if (TYPO[dom]) return `Did you mean ${v.split("@")[0]}@${TYPO[dom]}? Please check your email address.`;
-    if (DISPOSABLE.test(dom)) return "Please use your permanent work or personal email, not a temporary one.";
     return "";
   };
   const checkName = (v) => {
