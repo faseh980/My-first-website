@@ -1146,3 +1146,5 @@ body.drawer-open .drawer nav > :nth-child(8) { animation-delay: .28s; }
 
 /* Tagline in footer */
 .site-footer .footer-tag { text-transform: none; letter-spacing: 0; font-size: 1rem; font-weight: 600; line-height: 1.4; }
+.foot-contact .fc-phones { display: flex; flex-direction: column; gap: 4px; }
+.foot-contact .fc-phones a { display: block; }
