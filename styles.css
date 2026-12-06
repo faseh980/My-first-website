@@ -1071,9 +1071,12 @@ body.drawer-open .drawer nav > :nth-child(8) { animation-delay: .28s; }
 @media (prefers-reduced-motion: reduce) { .fc-launch::after { animation: none; } .fc-panel, .fc-msg, .fc-teaser { animation: none; } }
 @media print { #fi-chat { display: none; } }
 .fc-launch .fill { fill: currentColor; stroke: none; }
-.fc-launch .dot { fill: var(--accent); stroke: none; }
-.fc-launch .fc-i-open svg { width: 30px; height: 30px; }
-.fc-launch { background: var(--accent); color: var(--ink); }
+.fc-launch .dot { fill: var(--ink); stroke: none; }
+.fc-launch .mouth { stroke: var(--ink); stroke-width: 1.6; }
+.fc-launch .fc-i-open svg { width: 36px; height: 36px; }
+.fc-launch { background: #fff; color: var(--accent); box-shadow: 0 0 0 3px var(--accent), 0 14px 30px -10px rgba(11, 27, 51, .55); }
+.fc-launch:hover { background: #f1fbf7; }
+#fi-chat.open .fc-launch { color: var(--ink); }
 .fc-teaser b { font-family: var(--display); }
 
 /* ---------- Brand logo ---------- */

@@ -784,7 +784,7 @@ const SITE = {
 
   /* ---- UI ---- */
   const ic = p => `<svg viewBox="0 0 24 24" aria-hidden="true">${p}</svg>`;
-  const BUBBLE = '<path class="fill" d="M12 3C6.9 3 3 6.5 3 10.9c0 2.4 1.2 4.6 3.1 6.1L5.4 21l4.1-2.3c.8.2 1.7.3 2.5.3 5.1 0 9-3.5 9-7.9S17.1 3 12 3z"/><circle class="dot" cx="8.2" cy="11" r="1.25"/><circle class="dot" cx="12" cy="11" r="1.25"/><circle class="dot" cx="15.8" cy="11" r="1.25"/>';
+  const BUBBLE = '<circle class="fill" cx="12" cy="2.6" r="1.5"/><path d="M12 4.1v2.4"/><rect class="fill" x="4" y="6.5" width="16" height="12.5" rx="4"/><rect class="fill" x="1.5" y="10.5" width="2" height="4.5" rx="1"/><rect class="fill" x="20.5" y="10.5" width="2" height="4.5" rx="1"/><circle class="dot" cx="9" cy="11.8" r="1.7"/><circle class="dot" cx="15" cy="11.8" r="1.7"/><path class="mouth" d="M9.3 15.4q2.7 1.8 5.4 0"/>';
   const wrap = document.createElement("div");
   wrap.id = "fi-chat";
   wrap.innerHTML = `
