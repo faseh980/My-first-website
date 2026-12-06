@@ -1148,3 +1148,15 @@ body.drawer-open .drawer nav > :nth-child(8) { animation-delay: .28s; }
 .site-footer .footer-tag { text-transform: none; letter-spacing: 0; font-size: 1rem; font-weight: 600; line-height: 1.4; }
 .foot-contact .fc-phones { display: flex; flex-direction: column; gap: 4px; }
 .foot-contact .fc-phones a { display: block; }
+
+/* ---------- WhatsApp chat button (stacked above the chat assistant) ---------- */
+.wa-float { position: fixed; z-index: 999; right: calc(20px + env(safe-area-inset-right, 0px)); bottom: calc(90px + env(safe-area-inset-bottom, 0px));
+  width: 58px; height: 58px; border-radius: 50%; display: grid; place-items: center;
+  background: #25d366; color: #fff; text-decoration: none;
+  box-shadow: 0 14px 30px -10px rgba(11, 27, 51, .55); transition: transform .3s var(--ease), background .25s; }
+.wa-float:hover { transform: translateY(-2px); background: #1ebe5b; color: #fff; }
+.wa-float svg { width: 32px; height: 32px; }
+.wa-float span { position: absolute; right: 70px; top: 50%; transform: translateY(-50%); white-space: nowrap; background: var(--ink); color: #fff; font-size: .85rem; font-weight: 600; padding: 7px 12px; border-radius: 8px; opacity: 0; pointer-events: none; transition: opacity .2s; }
+.wa-float:hover span, .wa-float:focus-visible span { opacity: 1; }
+.to-top { bottom: calc(160px + env(safe-area-inset-bottom, 0px)); }
+@media print { .wa-float { display: none; } }
