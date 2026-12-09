@@ -1316,3 +1316,28 @@ body.drawer-open .drawer nav > :nth-child(8) { animation-delay: .28s; }
 .video-fs:hover { background: var(--accent); color: var(--ink); transform: scale(1.06); }
 .video-fs svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
 .video-fs:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+
+/* ---------- Hero CTAs: attention animation ---------- */
+.hero .actions .btn { position: relative; overflow: hidden; isolation: isolate; animation: ctaPop 4.8s var(--ease) 1.6s infinite; }
+.hero .actions .btn-wa { animation-delay: 4s; }
+.hero .actions .btn::after {
+  content: ""; position: absolute; top: 0; bottom: 0; left: -60%; width: 45%; z-index: -1; pointer-events: none;
+  background: linear-gradient(105deg, transparent, rgba(255, 255, 255, .55), transparent);
+  transform: skewX(-20deg); animation: ctaShine 4.8s ease-in-out 1.6s infinite;
+}
+.hero .actions .btn-wa::after { animation-delay: 4s; }
+.hero .actions .btn-accent svg { animation: ctaNudge 1.6s ease-in-out 2s infinite; }
+.hero .actions .btn-wa .wa-ic { animation: ctaWiggle 4.8s ease-in-out 4s infinite; }
+.hero .actions .btn:hover { animation-play-state: paused; transform: translateY(-2px) scale(1.03); box-shadow: 0 14px 30px -10px rgba(20, 193, 143, .7); }
+@keyframes ctaPop {
+  0%, 14%, 100% { transform: scale(1); box-shadow: 0 0 0 0 rgba(20, 193, 143, 0); }
+  5% { transform: scale(1.06); box-shadow: 0 0 0 0 rgba(20, 193, 143, .55); }
+  9% { transform: scale(.98); }
+  13% { box-shadow: 0 0 0 14px rgba(20, 193, 143, 0); }
+}
+@keyframes ctaShine { 0% { left: -60%; } 18%, 100% { left: 130%; } }
+@keyframes ctaNudge { 0%, 100% { transform: translateX(0); } 50% { transform: translateX(5px); } }
+@keyframes ctaWiggle { 0%, 12%, 100% { transform: rotate(0); } 3% { transform: rotate(-16deg) scale(1.15); } 6% { transform: rotate(14deg) scale(1.15); } 9% { transform: rotate(-8deg); } }
+@media (prefers-reduced-motion: reduce) {
+  .hero .actions .btn, .hero .actions .btn::after, .hero .actions .btn svg { animation: none; }
+}
