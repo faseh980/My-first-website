@@ -604,6 +604,17 @@ const SITE = {
       frame.classList.add("is-playing");
     }
     playBtn.addEventListener("click", () => playWithSound(0));
+    const fsBtn = $(".video-fs", frame);
+    function goFullscreen() {
+      if (!withSound) playWithSound(promo.currentTime > 1 ? promo.currentTime : 0);
+      const fsEl = document.fullscreenElement || document.webkitFullscreenElement;
+      if (fsEl) { (document.exitFullscreen || document.webkitExitFullscreen).call(document); return; }
+      if (promo.requestFullscreen) promo.requestFullscreen().catch(() => {});
+      else if (promo.webkitRequestFullscreen) promo.webkitRequestFullscreen();
+      else if (promo.webkitEnterFullscreen) promo.webkitEnterFullscreen();
+    }
+    if (fsBtn) fsBtn.addEventListener("click", goFullscreen);
+    promo.addEventListener("dblclick", (e) => { e.preventDefault(); goFullscreen(); });
     $$("[data-seek]").forEach((b) => b.addEventListener("click", () => {
       playWithSound(parseFloat(b.dataset.seek));
       frame.scrollIntoView({ behavior: reduceMotion ? "auto" : "smooth", block: "center" });
