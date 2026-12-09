@@ -1227,3 +1227,22 @@ body.drawer-open .drawer nav > :nth-child(8) { animation-delay: .28s; }
 .ind-mini .arrow { margin: 0; flex: none; }
 .ind-tile.ind-mini:hover { transform: translateY(-3px); }
 .ind-grid:has(.ind-mini) { gap: 12px; }
+
+/* ---------- Services band: responsive ---------- */
+@media (max-width: 900px) {
+  .svc-band .hero-strip { grid-template-columns: 1fr 1fr; }
+  .svc-band .hero-strip a { padding: 18px 18px 22px; border-left: 0; border-top: 1px solid var(--on-ink-line); }
+  .svc-band .hero-strip a:nth-child(odd) { padding-left: 0; }
+  .svc-band .hero-strip a:nth-child(even) { border-left: 1px solid var(--on-ink-line); }
+  .svc-band .hero-strip a:nth-child(-n+2) { border-top: 0; }
+}
+@media (max-width: 640px) {
+  .svc-band { padding-block: 22px 4px; }
+  .svc-band .hero-strip { grid-template-columns: 1fr; }
+  .svc-band .hero-strip a, .svc-band .hero-strip a:nth-child(even) { padding: 14px 0 16px; border-left: 0; border-top: 1px solid var(--on-ink-line); gap: 4px; }
+  .svc-band .hero-strip a:first-child { border-top: 0; }
+  .svc-band .hero-strip strong { font-size: 1.02rem; }
+  .svc-band .hero-strip span { font-size: .86rem; }
+  .svc-band-head .link-arrow { font-size: .9rem; }
+}
+@media (max-width: 640px) { .ind-tile.ind-mini { padding: 12px 14px; } .ind-mini .icon-box { width: 34px; height: 34px; } .ind-grid:has(.ind-mini) { gap: 8px; } }
