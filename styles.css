@@ -1282,3 +1282,8 @@ body.drawer-open .drawer nav > :nth-child(8) { animation-delay: .28s; }
 .cta-band { padding-block: clamp(44px, 5vw, 72px); }
 .svc-band { background: #fff; border-bottom: 1px solid var(--line); }
 .svc-band .hero-strip a:hover { background: #e6f8f2; }
+.svc-band { padding-bottom: 28px; }
+.svc-finder { margin-top: 20px; background: var(--bg-alt); box-shadow: none; }
+.svc-finder .intent-select { background-color: #fff; }
+@media (max-width: 640px) { .svc-band { padding-bottom: 20px; } .svc-finder { margin-top: 12px; padding: 18px; } }
+.svc-finder .intent-field { background: #fff; } .svc-finder .intent-select { background-color: transparent; }
