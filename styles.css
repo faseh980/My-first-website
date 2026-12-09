@@ -1288,3 +1288,23 @@ body.drawer-open .drawer nav > :nth-child(8) { animation-delay: .28s; }
 @media (max-width: 640px) { .svc-band { padding-bottom: 20px; } .svc-finder { margin-top: 12px; padding: 18px; } }
 .svc-finder .intent-field { background: #fff; } .svc-finder .intent-select { background-color: transparent; }
 @media (min-width: 641px) { .svc-finder { max-width: 860px; margin-inline: auto; padding: 16px 20px; gap: 16px 22px; } .svc-finder .intent-label { font-size: 1.05rem; } }
+/* service finder: full width, compact height */
+@media (min-width: 641px) {
+  .svc-finder { max-width: none; margin-inline: 0; padding: 10px 12px 10px 22px; gap: 12px 24px; margin-top: 16px; }
+  .svc-finder .intent-text { display: flex; align-items: baseline; gap: 12px; white-space: nowrap; }
+  .svc-finder .intent-label { font-size: 1rem; }
+  .svc-finder .intent-select { padding-block: 9px; font-size: 1rem; }
+  .svc-finder .btn { height: 42px; padding-block: 0; }
+}
+@media (min-width: 641px) and (max-width: 1100px) { .svc-finder .intent-hint { display: none; } }
+@media (min-width: 641px) and (max-width: 980px) { .svc-finder { grid-template-columns: auto minmax(0, 1fr) auto; } .svc-finder .btn { width: auto; } }
+@media (max-width: 640px) {
+  .svc-finder { padding: 14px; gap: 10px; }
+  .svc-finder .intent-hint { display: none; }
+  .svc-finder .intent-label { font-size: 1rem; }
+  .svc-finder .intent-field { flex-direction: row; align-items: center; }
+  .svc-finder .intent-prefix { padding: 0 0 0 14px; font-size: .9rem; }
+  .svc-finder .intent-select { padding: 10px 40px 10px 8px; font-size: .95rem; }
+  .svc-finder .btn { height: 44px; padding-block: 0; }
+}
+@media (min-width: 641px) and (max-width: 980px) { .svc-finder { grid-template-columns: minmax(0, 1fr) auto; } .svc-finder .intent-text { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; } }
