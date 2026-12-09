@@ -1280,3 +1280,5 @@ body.drawer-open .drawer nav > :nth-child(8) { animation-delay: .28s; }
 .sec-head .sub { margin-top: 10px; }
 .intent { padding-block: 22px; }
 .cta-band { padding-block: clamp(44px, 5vw, 72px); }
+.svc-band { background: #fff; border-bottom: 1px solid var(--line); }
+.svc-band .hero-strip a:hover { background: #e6f8f2; }
