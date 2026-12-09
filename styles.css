@@ -1203,3 +1203,27 @@ body.drawer-open .drawer nav > :nth-child(8) { animation-delay: .28s; }
   .hero-grid .actions { order: 4; }
 }
 @media (max-width: 640px) { .hero-video .vp-text { display: none; } .hero-video .video-play { padding: 8px; } }
+
+/* ---------- Hero CTAs ---------- */
+.btn-wa { background: transparent; color: #fff; border-color: #25d366; gap: 10px; }
+.btn-wa .wa-ic { width: 20px; height: 20px; color: #25d366; flex: none; }
+.btn-wa:hover { background: #25d366; color: var(--ink); }
+.btn-wa:hover .wa-ic { color: var(--ink); }
+.hero { padding-bottom: clamp(48px, 6vw, 80px); }
+
+/* ---------- Services band (separate from hero) ---------- */
+.svc-band { background: #081426; color: #fff; border-top: 3px solid var(--accent); padding-block: 28px 8px; }
+.svc-band-head { display: flex; justify-content: space-between; align-items: center; gap: 16px; flex-wrap: wrap; }
+.svc-band-head .kicker { margin: 0; color: var(--accent); }
+.svc-band .link-arrow { color: var(--accent); }
+.svc-band .hero-strip { margin-top: 16px; border-top: 1px solid var(--on-ink-line); }
+
+/* ---------- Compact industry tiles (home) ---------- */
+.ind-tile.ind-mini { flex-direction: row; align-items: center; gap: 14px; padding: 16px 18px; }
+.ind-mini .icon-box { flex: none; width: 40px; height: 40px; }
+.ind-mini .im-text { min-width: 0; flex: 1; }
+.ind-mini h3 { font-size: 1rem; margin: 0; }
+.ind-mini p { font-size: .85rem; margin-top: 3px; line-height: 1.4; }
+.ind-mini .arrow { margin: 0; flex: none; }
+.ind-tile.ind-mini:hover { transform: translateY(-3px); }
+.ind-grid:has(.ind-mini) { gap: 12px; }
