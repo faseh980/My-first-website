@@ -1246,3 +1246,29 @@ body.drawer-open .drawer nav > :nth-child(8) { animation-delay: .28s; }
   .svc-band-head .link-arrow { font-size: .9rem; }
 }
 @media (max-width: 640px) { .ind-tile.ind-mini { padding: 12px 14px; } .ind-mini .icon-box { width: 34px; height: 34px; } .ind-grid:has(.ind-mini) { gap: 8px; } }
+
+/* ---------- Hero CTAs: matching size and colour ---------- */
+.hero .actions { display: grid; grid-template-columns: repeat(2, max-content); gap: 12px; }
+.hero .actions .btn { justify-content: center; width: 100%; }
+.btn-wa { background: var(--accent); border-color: var(--accent); color: var(--ink); }
+.btn-wa .wa-ic { color: var(--ink); }
+.btn-wa:hover { background: var(--accent-strong, var(--accent)); border-color: var(--accent-strong, var(--accent)); color: var(--ink); }
+@media (min-width: 641px) { .hero .actions { grid-template-columns: 1fr 1fr; max-width: 560px; } }
+@media (max-width: 640px) { .hero .actions { grid-template-columns: 1fr; } }
+@media (min-width: 641px) { .hero .actions { display: inline-grid; grid-auto-flow: column; grid-auto-columns: 1fr; grid-template-columns: none; max-width: none; } }
+.hero .actions .btn { height: 52px; }
+.btn-wa .wa-ic { width: 18px; height: 18px; }
+@media (min-width: 981px) { .hero .actions { display: grid; grid-auto-columns: minmax(0, 1fr); } .hero .actions .btn { padding-inline: 16px; font-size: .95rem; white-space: nowrap; } }
+@media (min-width: 981px) and (max-width: 1240px) { .hero .actions { grid-auto-flow: row; grid-template-columns: minmax(0, 340px); } }
+
+/* ---------- Services band: brand light-green tint ---------- */
+.svc-band { background: #e6f8f2; color: #0b1b33; border-top: 4px solid #14c18f; border-bottom: 1px solid rgba(20, 193, 143, .35); }
+.svc-band .kicker, .svc-band .link-arrow { color: var(--accent-strong); }
+.svc-band .kicker::before { background: #14c18f; }
+.svc-band .hero-strip, .svc-band .hero-strip a { border-color: rgba(11, 27, 51, .12) !important; }
+.svc-band .hero-strip strong { color: #0b1b33; }
+.svc-band .hero-strip strong svg { stroke: var(--accent-strong); }
+.svc-band .hero-strip span { color: #3d4b60; }
+.svc-band .hero-strip a:hover { background: rgba(20, 193, 143, .12); }
+.btn-wa:hover { background: var(--accent-hover); border-color: var(--accent-hover); }
+@media (min-width: 981px) { .hero-grid { grid-template-columns: minmax(0, 1.12fr) minmax(0, 1fr); } }
