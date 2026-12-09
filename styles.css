@@ -1272,3 +1272,11 @@ body.drawer-open .drawer nav > :nth-child(8) { animation-delay: .28s; }
 .svc-band .hero-strip a:hover { background: rgba(20, 193, 143, .12); }
 .btn-wa:hover { background: var(--accent-hover); border-color: var(--accent-hover); }
 @media (min-width: 981px) { .hero-grid { grid-template-columns: minmax(0, 1.12fr) minmax(0, 1fr); } }
+
+/* ---------- Tighter section rhythm ---------- */
+.section { padding-block: clamp(44px, 5vw, 72px); }
+.section.tight { padding-block: clamp(36px, 4vw, 56px); }
+.sec-head { margin-bottom: clamp(22px, 2.6vw, 36px); }
+.sec-head .sub { margin-top: 10px; }
+.intent { padding-block: 22px; }
+.cta-band { padding-block: clamp(44px, 5vw, 72px); }
